@@ -86,7 +86,7 @@
       "idempotentHint": true,
       "readOnlyHint": false
     },
-    "description": "Write whole files in one guarded, undoable change; drops lists words, links or anchors the new page may lose. Examples: site_write {\"site\":\".\",\"files\":[{\"path\":\"index.html\",\"contents\":\"<h1>Hi</h1>\"}]}; site_write {\"site\":\".\",\"files\":[{\"path\":\"index.html\",\"contents\":\"<h1>New</h1>\"}],\"drops\":[\"Old\"]}.",
+    "description": "Write files in one undoable change: each whole as contents, or as edits (exact old text replaced by new, all:true for every match; no earlier read). look shows up to 3 pages after. Examples: site_write {\"site\":\".\",\"files\":[{\"path\":\"a.html\",\"edits\":[{\"old\":\"Hi\",\"new\":\"Yo\"}]}]}; site_write {\"site\":\".\",\"files\":[{\"path\":\"b.html\",\"contents\":\"<h1>New</h1>\"}],\"look\":[\"b.html\"]}.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -103,15 +103,42 @@
               "contents": {
                 "type": "string"
               },
+              "edits": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "all": {
+                      "type": "boolean"
+                    },
+                    "new": {
+                      "type": "string"
+                    },
+                    "old": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "old",
+                    "new"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
               "path": {
                 "type": "string"
               }
             },
             "required": [
-              "path",
-              "contents"
+              "path"
             ],
             "type": "object"
+          },
+          "type": "array"
+        },
+        "look": {
+          "items": {
+            "type": "string"
           },
           "type": "array"
         },
@@ -349,7 +376,7 @@
       "idempotentHint": false,
       "readOnlyHint": false
     },
-    "description": "Read or record the site's purpose, audience and decisions. Examples: design_brief {\"site\":\".\"}; design_brief {\"site\":\".\",\"set\":{\"audience\":\"local diners\"},\"add\":{\"decisions\":\"one accent colour\"}}.",
+    "description": "Read or record the site's purpose, audience and decisions. Examples: design_brief {\"site\":\".\"}; design_brief {\"site\":\".\",\"set\":{\"direction\":\"calm harbour menu in deep blue\"}}; a direction of 5+ words unlocks new :root colour and font tokens.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {

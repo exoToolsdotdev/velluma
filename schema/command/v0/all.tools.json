@@ -795,6 +795,82 @@
     "annotations": {
       "destructiveHint": false,
       "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Write"
+    },
+    "description": "Write files in one undoable change: contents whole, or edits (exact old to new; all:true for every match). look: up to 3 pages to see after. Example: write {\"site\":\".\",\"files\":[{\"path\":\"a.css\",\"edits\":[{\"old\":\"red\",\"new\":\"blue\"}]}]}.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "drops": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "files": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "contents": {
+                "type": "string"
+              },
+              "edits": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "all": {
+                      "type": "boolean"
+                    },
+                    "new": {
+                      "type": "string"
+                    },
+                    "old": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "old",
+                    "new"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "look": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "site": {
+          "description": "Site folder, one the server was started with.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "site",
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "write"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false,
       "readOnlyHint": true,
       "title": "Find elements"
     },
@@ -3611,6 +3687,598 @@
     "annotations": {
       "destructiveHint": false,
       "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Scene add"
+    },
+    "description": "Put real 3D on a page: a lit, animated object in a canvas, drawn by three.js copied into the site's own assets (no CDN). One change, one undo. Plans unless dry_run is false.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "angle": {
+          "description": "Camera elevation in degrees; default 15.",
+          "maximum": 80,
+          "minimum": -80,
+          "type": "number"
+        },
+        "aspect": {
+          "description": "W:H with whole numbers from 1 to 32; default 16:9.",
+          "type": "string"
+        },
+        "background": {
+          "description": "transparent (default), #rrggbb or a custom property.",
+          "type": "string"
+        },
+        "colour": {
+          "description": "#rrggbb, or a custom property the site declares such as --brand.",
+          "type": "string"
+        },
+        "distance": {
+          "description": "Camera distance; default 4.",
+          "maximum": 50,
+          "minimum": 1,
+          "type": "number"
+        },
+        "dry_run": {
+          "default": true,
+          "description": "Omitted or true plans without saving. False applies the change.",
+          "type": "boolean"
+        },
+        "label": {
+          "description": "The canvas's accessible name; default 3D <object>.",
+          "maxLength": 120,
+          "type": "string"
+        },
+        "light": {
+          "enum": [
+            "studio",
+            "soft",
+            "hard-key",
+            "rim"
+          ],
+          "type": "string"
+        },
+        "max_height": {
+          "description": "Pixels; default 480.",
+          "maximum": 2000,
+          "minimum": 100,
+          "type": "integer"
+        },
+        "metalness": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "motion": {
+          "enum": [
+            "none",
+            "idle-spin",
+            "float",
+            "follow-pointer",
+            "scroll-rotate"
+          ],
+          "type": "string"
+        },
+        "name": {
+          "description": "The scene's name: lower-case letters, digits and hyphens. It names assets/scenes/<name>.js.",
+          "type": "string"
+        },
+        "object": {
+          "enum": [
+            "box",
+            "sphere",
+            "torus",
+            "torus-knot",
+            "cylinder",
+            "cone",
+            "plane"
+          ],
+          "type": "string"
+        },
+        "operation_id": {
+          "description": "Retry id: 32 lower-case hex digits. Repeat it to retry after a lost reply.",
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$",
+          "type": "string"
+        },
+        "page": {
+          "description": "The HTML page, such as index.html.",
+          "type": "string"
+        },
+        "place": {
+          "enum": [
+            "after",
+            "inside"
+          ],
+          "type": "string"
+        },
+        "roughness": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "shading": {
+          "enum": [
+            "smooth",
+            "flat"
+          ],
+          "type": "string"
+        },
+        "site": {
+          "description": "Site folder, one of those the server was started with.",
+          "type": "string"
+        },
+        "where": {
+          "description": "CSS selector matching exactly one element: the scene goes after it, or inside it with place inside.",
+          "type": "string"
+        },
+        "wireframe": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "site",
+        "page",
+        "where",
+        "name",
+        "object"
+      ],
+      "type": "object"
+    },
+    "name": "scene_add"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Scene set"
+    },
+    "description": "Change the parameters of a scene by name; the ones left out keep their values. Plans unless dry_run is false.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "angle": {
+          "description": "Camera elevation in degrees; default 15.",
+          "maximum": 80,
+          "minimum": -80,
+          "type": "number"
+        },
+        "aspect": {
+          "description": "W:H with whole numbers from 1 to 32; default 16:9.",
+          "type": "string"
+        },
+        "background": {
+          "description": "transparent (default), #rrggbb or a custom property.",
+          "type": "string"
+        },
+        "colour": {
+          "description": "#rrggbb, or a custom property the site declares such as --brand.",
+          "type": "string"
+        },
+        "distance": {
+          "description": "Camera distance; default 4.",
+          "maximum": 50,
+          "minimum": 1,
+          "type": "number"
+        },
+        "dry_run": {
+          "default": true,
+          "description": "Omitted or true plans without saving. False applies the change.",
+          "type": "boolean"
+        },
+        "label": {
+          "description": "The canvas's accessible name; default 3D <object>.",
+          "maxLength": 120,
+          "type": "string"
+        },
+        "light": {
+          "enum": [
+            "studio",
+            "soft",
+            "hard-key",
+            "rim"
+          ],
+          "type": "string"
+        },
+        "max_height": {
+          "description": "Pixels; default 480.",
+          "maximum": 2000,
+          "minimum": 100,
+          "type": "integer"
+        },
+        "metalness": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "motion": {
+          "enum": [
+            "none",
+            "idle-spin",
+            "float",
+            "follow-pointer",
+            "scroll-rotate"
+          ],
+          "type": "string"
+        },
+        "name": {
+          "description": "The scene's name: lower-case letters, digits and hyphens. It names assets/scenes/<name>.js.",
+          "type": "string"
+        },
+        "operation_id": {
+          "description": "Retry id: 32 lower-case hex digits. Repeat it to retry after a lost reply.",
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$",
+          "type": "string"
+        },
+        "page": {
+          "description": "The HTML page, such as index.html.",
+          "type": "string"
+        },
+        "roughness": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "shading": {
+          "enum": [
+            "smooth",
+            "flat"
+          ],
+          "type": "string"
+        },
+        "site": {
+          "description": "Site folder, one of those the server was started with.",
+          "type": "string"
+        },
+        "wireframe": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "site",
+        "page",
+        "name"
+      ],
+      "type": "object"
+    },
+    "name": "scene_set"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Scene remove"
+    },
+    "description": "Remove a scene by name: its canvas, script and module, and the three.js copy when it was the last scene. Undo restores them. Plans unless dry_run is false.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "dry_run": {
+          "default": true,
+          "description": "Omitted or true plans without saving. False applies the change.",
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "operation_id": {
+          "description": "Retry id: 32 lower-case hex digits. Repeat it to retry after a lost reply.",
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$",
+          "type": "string"
+        },
+        "page": {
+          "description": "The HTML page that holds it.",
+          "type": "string"
+        },
+        "site": {
+          "description": "Site folder, one of those the server was started with.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "site",
+        "page",
+        "name"
+      ],
+      "type": "object"
+    },
+    "name": "scene_remove"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Timeline add"
+    },
+    "description": "Choreograph a sequence of animations across several elements, with triggers and stagger, as plain CSS in the site's stylesheet. One change, one undo. Plans unless dry_run is false.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "dry_run": {
+          "default": true,
+          "description": "Omitted or true plans without saving. False applies the change.",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "The timeline's name: lower-case letters, digits and hyphens.",
+          "type": "string"
+        },
+        "operation_id": {
+          "description": "Retry id: 32 lower-case hex digits. Repeat it to retry after a lost reply.",
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$",
+          "type": "string"
+        },
+        "page": {
+          "description": "The HTML page the selectors are matched on, such as index.html.",
+          "type": "string"
+        },
+        "site": {
+          "description": "Site folder, one of those the server was started with.",
+          "type": "string"
+        },
+        "stylesheet": {
+          "description": "An existing .css file of the site, such as styles.css; it receives the timeline's block.",
+          "type": "string"
+        },
+        "tracks": {
+          "description": "One entry per element or group, played together. A sequence across several elements; one effect on one element is motion_enter, motion_scroll, motion_hover or motion_record.",
+          "items": {
+            "properties": {
+              "children": {
+                "description": "The child count a stagger spreads over; counted on the page when absent.",
+                "maximum": 64,
+                "minimum": 2,
+                "type": "integer"
+              },
+              "duration": {
+                "description": "Milliseconds, 1 to 60000; default 600.",
+                "type": "integer"
+              },
+              "easing": {
+                "description": "linear, ease, ease-in, ease-out, ease-in-out, cubic-bezier(x1, y1, x2, y2) or steps(n); default ease.",
+                "type": "string"
+              },
+              "keyframes": {
+                "items": {
+                  "properties": {
+                    "percent": {
+                      "type": "number"
+                    },
+                    "property": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "percent",
+                    "property",
+                    "value"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "stagger": {
+                "description": "none, step:MS or centre:MS; offsets the element's children.",
+                "type": "string"
+              },
+              "start": {
+                "description": "Milliseconds, 0 to 60000; default 0.",
+                "type": "integer"
+              },
+              "trigger": {
+                "enum": [
+                  "load",
+                  "view",
+                  "scroll",
+                  "hover",
+                  "focus"
+                ],
+                "type": "string"
+              },
+              "where": {
+                "description": "One CSS selector, no list and no pseudo-element.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "where",
+              "keyframes"
+            ],
+            "type": "object"
+          },
+          "maxItems": 24,
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "site",
+        "stylesheet",
+        "page",
+        "name",
+        "tracks"
+      ],
+      "type": "object"
+    },
+    "name": "timeline_add"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Timeline set"
+    },
+    "description": "Replace the tracks of a timeline by name. Plans unless dry_run is false.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "dry_run": {
+          "default": true,
+          "description": "Omitted or true plans without saving. False applies the change.",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "The timeline's name: lower-case letters, digits and hyphens.",
+          "type": "string"
+        },
+        "operation_id": {
+          "description": "Retry id: 32 lower-case hex digits. Repeat it to retry after a lost reply.",
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$",
+          "type": "string"
+        },
+        "page": {
+          "description": "The HTML page the selectors are matched on, such as index.html.",
+          "type": "string"
+        },
+        "site": {
+          "description": "Site folder, one of those the server was started with.",
+          "type": "string"
+        },
+        "stylesheet": {
+          "description": "An existing .css file of the site, such as styles.css; it receives the timeline's block.",
+          "type": "string"
+        },
+        "tracks": {
+          "description": "One entry per element or group, played together. A sequence across several elements; one effect on one element is motion_enter, motion_scroll, motion_hover or motion_record.",
+          "items": {
+            "properties": {
+              "children": {
+                "description": "The child count a stagger spreads over; counted on the page when absent.",
+                "maximum": 64,
+                "minimum": 2,
+                "type": "integer"
+              },
+              "duration": {
+                "description": "Milliseconds, 1 to 60000; default 600.",
+                "type": "integer"
+              },
+              "easing": {
+                "description": "linear, ease, ease-in, ease-out, ease-in-out, cubic-bezier(x1, y1, x2, y2) or steps(n); default ease.",
+                "type": "string"
+              },
+              "keyframes": {
+                "items": {
+                  "properties": {
+                    "percent": {
+                      "type": "number"
+                    },
+                    "property": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "percent",
+                    "property",
+                    "value"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "stagger": {
+                "description": "none, step:MS or centre:MS; offsets the element's children.",
+                "type": "string"
+              },
+              "start": {
+                "description": "Milliseconds, 0 to 60000; default 0.",
+                "type": "integer"
+              },
+              "trigger": {
+                "enum": [
+                  "load",
+                  "view",
+                  "scroll",
+                  "hover",
+                  "focus"
+                ],
+                "type": "string"
+              },
+              "where": {
+                "description": "One CSS selector, no list and no pseudo-element.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "where",
+              "keyframes"
+            ],
+            "type": "object"
+          },
+          "maxItems": 24,
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "site",
+        "stylesheet",
+        "page",
+        "name",
+        "tracks"
+      ],
+      "type": "object"
+    },
+    "name": "timeline_set"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Timeline remove"
+    },
+    "description": "Remove a timeline by name: its block and, when it was the last to need it, its script. Undo restores them. Plans unless dry_run is false.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "dry_run": {
+          "default": true,
+          "description": "Omitted or true plans without saving. False applies the change.",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "The timeline's name: lower-case letters, digits and hyphens.",
+          "type": "string"
+        },
+        "operation_id": {
+          "description": "Retry id: 32 lower-case hex digits. Repeat it to retry after a lost reply.",
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$",
+          "type": "string"
+        },
+        "page": {
+          "description": "The HTML page the selectors are matched on, such as index.html.",
+          "type": "string"
+        },
+        "site": {
+          "description": "Site folder, one of those the server was started with.",
+          "type": "string"
+        },
+        "stylesheet": {
+          "description": "An existing .css file of the site, such as styles.css; it receives the timeline's block.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "site",
+        "stylesheet",
+        "name"
+      ],
+      "type": "object"
+    },
+    "name": "timeline_remove"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false,
       "readOnlyHint": true,
       "title": "Blocks"
     },
@@ -6314,6 +6982,14 @@
         "select": {
           "description": "A CSS selector that names exactly one element; pass this or element.",
           "type": "string"
+        },
+        "set": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "One declaration to plan, such as {\"padding\":\"16px 36px\"}: the answer adds the targets it could be written to (this element, the shared rule, narrow screens, a token), each with the style arguments that apply it and the elements it changes.",
+          "maxProperties": 1,
+          "type": "object"
         },
         "site": {
           "description": "Site folder, one of those the server was started with.",

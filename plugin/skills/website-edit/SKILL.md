@@ -5,7 +5,7 @@ description: Edits an existing website's content and structure with Velluma - ne
 
 # Edit a website
 
-The site has a design; new and changed content wears it. Every change is a guarded, undoable Velluma edit.
+The site has a design; new and changed content wears it. Every change is a guarded, undoable Velluma edit. Site files are written with Velluma's `write` (exact replacements for edits, whole files for new pages), which checks the design system and is one Undo.
 
 ## 1. Read before writing
 

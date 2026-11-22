@@ -5,7 +5,7 @@ description: Changes the look of an existing website with Velluma - a rebrand, n
 
 # Restyle a website
 
-The site and its words are the client's; this job changes how they look. Every change is a guarded, undoable Velluma edit: the stylesheets change only through Velluma's tools (`grade`, `direction`, `surface`, `composition`, `css_rules`, `font_add`), never through Bash, Write or Edit, so each one is measured and the client can undo it. A find-and-replace over hex values is the restyle any agent would do; this job starts from a direction.
+The site and its words are the client's; this job changes how they look. Every change is a guarded, undoable Velluma edit. Site files are written with Velluma's `write` (exact replacements for edits, whole files for new pages), which checks the design system and is one Undo. The stylesheets change only through Velluma's tools (`write`, `grade`, `direction`, `surface`, `composition`, `css_rules`, `font_add`), never through Bash, Write or Edit, so each one is measured and the client can undo it. A find-and-replace over hex values is the restyle any agent would do; this job starts from a direction.
 
 ## 1. Read the design
 

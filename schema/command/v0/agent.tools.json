@@ -580,6 +580,94 @@
     "annotations": {
       "destructiveHint": false,
       "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Write"
+    },
+    "description": "Write files in one undoable change: contents whole, or edits (exact old to new; all:true for every match). look: up to 3 pages to see after. Example: write {\"site\":\".\",\"files\":[{\"path\":\"a.css\",\"edits\":[{\"old\":\"red\",\"new\":\"blue\"}]}]}.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "drops": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "files": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "contents": {
+                "type": "string"
+              },
+              "edits": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "all": {
+                      "type": "boolean"
+                    },
+                    "new": {
+                      "type": "string"
+                    },
+                    "old": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "old",
+                    "new"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "look": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "site": {
+          "description": "Site folder, one the server was started with.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "site",
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "write",
+    "outputSchema": {
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [],
+      "type": "object"
+    }
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false,
       "readOnlyHint": true,
       "title": "Find elements"
     },
@@ -721,6 +809,14 @@
         "select": {
           "description": "A CSS selector that names exactly one element; pass this or element.",
           "type": "string"
+        },
+        "set": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "One declaration to plan, such as {\"padding\":\"16px 36px\"}: the answer adds the targets it could be written to (this element, the shared rule, narrow screens, a token), each with the style arguments that apply it and the elements it changes.",
+          "maxProperties": 1,
+          "type": "object"
         },
         "site": {
           "description": "Site folder, one of those the server was started with.",

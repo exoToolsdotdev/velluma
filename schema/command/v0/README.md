@@ -5,8 +5,8 @@ and `tools/list`, one file per profile:
 
 | File | Command | Tools |
 | --- | --- | --- |
-| `agent.tools.json` | `velluma mcp --tools agent <site>` | 26 |
-| `all.tools.json` | `velluma mcp --tools all <site>` (the default) | 113 |
+| `agent.tools.json` | `velluma mcp --tools agent <site>` | 27 |
+| `all.tools.json` | `velluma mcp --tools all <site>` (the default) | 120 |
 | `studio.tools.json` | `velluma mcp --tools studio <site>` | 12 |
 
 `protocol.json` holds the protocol version and server capabilities from `initialize`. `SHA256SUMS` covers every file
