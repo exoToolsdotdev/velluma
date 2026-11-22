@@ -1,0 +1,8 @@
+{
+  "name": "velluma",
+  "version": "0.1.0",
+  "description": "Build and edit websites with Velluma: a design direction and system before any page, guarded undoable edits, renders with measured defects, a separate critic, and a stop check that keeps the work going until the pages hold.",
+  "author": { "name": "exoTools" },
+  "homepage": "https://velluma.exotools.dev",
+  "keywords": ["website", "web design", "html", "css", "editor"]
+}

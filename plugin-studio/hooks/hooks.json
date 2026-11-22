@@ -1,0 +1,59 @@
+{
+  "description": "Velluma studio hooks: the site index at session start, a note on hand writes, the critic journal, the pause hold and the window door.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "velluma hook session-start"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "velluma hook prompt"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "velluma hook pre-tool"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "velluma hook post-tool"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "website-critic",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "velluma hook subagent-stop"
+          }
+        ]
+      }
+    ]
+  }
+}

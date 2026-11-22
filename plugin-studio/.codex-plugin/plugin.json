@@ -1,0 +1,20 @@
+{
+  "name": "velluma-studio",
+  "version": "0.1.0",
+  "description": "Build and change websites with Velluma studio tools: whole-file writes, renders with measured defects, a design seed and a sceptical design critic.",
+  "author": { "name": "exoTools", "url": "https://velluma.exotools.dev" },
+  "homepage": "https://velluma.exotools.dev",
+  "license": "MIT",
+  "keywords": ["website", "web-design", "html", "css"],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "hooks": "./hooks/codex-hooks.json",
+  "interface": {
+    "displayName": "Velluma Studio",
+    "shortDescription": "Build and change websites like a designer",
+    "developerName": "exoTools",
+    "category": "Developer Tools",
+    "capabilities": ["Read", "Write"],
+    "websiteURL": "https://velluma.exotools.dev"
+  }
+}

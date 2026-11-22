@@ -1,0 +1,69 @@
+{
+  "description": "Velluma's hooks: the site index at session start, a note on hand writes to site files, the critic's score lines, the stop check, and a hold on hand writes while agent edits are paused, and a new prompt ending the agent's turn in the window.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "velluma hook session-start"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "velluma hook prompt"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "velluma hook pre-tool"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "velluma hook post-tool"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "website-critic",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "velluma hook subagent-stop"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "velluma hook stop"
+          }
+        ]
+      }
+    ]
+  }
+}

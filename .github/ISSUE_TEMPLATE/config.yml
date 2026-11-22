@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security report
+    url: https://github.com/exoToolsdotdev/velluma/security/advisories/new
+    about: Report a vulnerability privately.
+  - name: Passes, keys and refunds
+    url: https://velluma.exotools.dev
+    about: Questions about buying Velluma go to support@exotools.dev.

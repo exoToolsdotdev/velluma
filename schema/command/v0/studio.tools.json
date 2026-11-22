@@ -1,0 +1,598 @@
+[
+  {
+    "_meta": {
+      "anthropic/alwaysLoad": true
+    },
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "readOnlyHint": true
+    },
+    "description": "Read the design: pages, sections, palette, faces, scale, template devices. Start here. Examples: site_overview {\"site\":\".\"}; site_overview {\"site\":\".\",\"page\":\"index.html\",\"detail\":\"full\"}.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "detail": {
+          "enum": [
+            "concise",
+            "full"
+          ],
+          "type": "string"
+        },
+        "page": {
+          "type": "string"
+        },
+        "site": {
+          "description": "Site folder, one the server was started with.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "site"
+      ],
+      "type": "object"
+    },
+    "name": "site_overview",
+    "title": "Site overview"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "readOnlyHint": true
+    },
+    "description": "Matching CSS or HTML as source text with element ids. Examples: source_find {\"site\":\".\",\"file\":\"styles.css\",\"selector\":\".hero\"}; source_find {\"site\":\".\",\"page\":\"index.html\",\"text\":\"Book now\"}.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "detail": {
+          "enum": [
+            "concise",
+            "full"
+          ],
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "page": {
+          "type": "string"
+        },
+        "selector": {
+          "type": "string"
+        },
+        "site": {
+          "description": "Site folder, one the server was started with.",
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "site"
+      ],
+      "type": "object"
+    },
+    "name": "source_find",
+    "title": "Source find"
+  },
+  {
+    "_meta": {
+      "anthropic/alwaysLoad": true
+    },
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "readOnlyHint": false
+    },
+    "description": "Write whole files in one guarded, undoable change; drops lists words, links or anchors the new page may lose. Examples: site_write {\"site\":\".\",\"files\":[{\"path\":\"index.html\",\"contents\":\"<h1>Hi</h1>\"}]}; site_write {\"site\":\".\",\"files\":[{\"path\":\"index.html\",\"contents\":\"<h1>New</h1>\"}],\"drops\":[\"Old\"]}.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "drops": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "files": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "contents": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "contents"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "site": {
+          "description": "Site folder, one the server was started with.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "site",
+        "files"
+      ],
+      "type": "object"
+    },
+    "name": "site_write",
+    "title": "Site write"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "readOnlyHint": false
+    },
+    "description": "One small typed change to an element, by id or selector. Examples: element_edit {\"site\":\".\",\"file\":\"index.html\",\"element\":\"e12\",\"action\":\"text\",\"value\":\"Book now\"}; element_edit {\"site\":\".\",\"file\":\"index.html\",\"select\":\"h1\",\"action\":\"delete\"}.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "text",
+            "attr",
+            "style",
+            "insert",
+            "move",
+            "delete"
+          ],
+          "type": "string"
+        },
+        "element": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "html": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "position": {
+          "type": "string"
+        },
+        "select": {
+          "type": "string"
+        },
+        "site": {
+          "description": "Site folder, one the server was started with.",
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "site",
+        "file",
+        "action"
+      ],
+      "type": "object"
+    },
+    "name": "element_edit",
+    "title": "Element edit"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "readOnlyHint": false
+    },
+    "description": "Change CSS rules or tokens. Examples: style_edit {\"site\":\".\",\"file\":\"styles.css\",\"selector\":\".hero\",\"declarations\":{\"padding\":\"4rem 0\"}}; style_edit {\"site\":\".\",\"file\":\"styles.css\",\"token\":\"--brand\",\"value\":\"#1a5\"}.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "declarations": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "file": {
+          "type": "string"
+        },
+        "selector": {
+          "type": "string"
+        },
+        "site": {
+          "description": "Site folder, one the server was started with.",
+          "type": "string"
+        },
+        "token": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "site",
+        "file"
+      ],
+      "type": "object"
+    },
+    "name": "style_edit",
+    "title": "Style edit"
+  },
+  {
+    "_meta": {
+      "anthropic/alwaysLoad": true
+    },
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "readOnlyHint": true
+    },
+    "description": "Screenshots plus defects; one or two pages show whole, else first screens. compare start shows the change since the session began. Examples: page_render {\"site\":\".\",\"pages\":[\"index.html\"],\"region\":\"full\"} (whole pages, 4 images at most); page_render {\"site\":\".\",\"widths\":[390,1280],\"compare\":\"start\"}.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "compare": {
+          "enum": [
+            "start"
+          ],
+          "type": "string"
+        },
+        "pages": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "region": {
+          "type": "string"
+        },
+        "site": {
+          "description": "Site folder, one the server was started with.",
+          "type": "string"
+        },
+        "widths": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "site"
+      ],
+      "type": "object"
+    },
+    "name": "page_render",
+    "title": "Page render"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "readOnlyHint": true
+    },
+    "description": "Measured defects, broken links and anchors. Examples: site_check {\"site\":\".\"}; site_check {\"site\":\".\",\"pages\":[\"index.html\"],\"codes\":[\"contrast\"]}.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "codes": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "pages": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "site": {
+          "description": "Site folder, one the server was started with.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "site"
+      ],
+      "type": "object"
+    },
+    "name": "site_check",
+    "title": "Site check"
+  },
+  {
+    "_meta": {
+      "anthropic/alwaysLoad": true
+    },
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "readOnlyHint": true
+    },
+    "description": "A starting point outside your habits: structure, palette, type and an outside source to borrow from. Give first_idea, the image you would build around, and it is kept off the page. Examples: design_seed {\"site\":\".\"}; design_seed {\"site\":\"./cafe\",\"first_idea\":\"an arch over the headline\"}.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "first_idea": {
+          "description": "The image or motif you would build the page around before starting.",
+          "type": "string"
+        },
+        "site": {
+          "description": "Site folder, one the server was started with.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "site"
+      ],
+      "type": "object"
+    },
+    "name": "design_seed",
+    "title": "Design seed"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "readOnlyHint": false
+    },
+    "description": "Read or record the site's purpose, audience and decisions. Examples: design_brief {\"site\":\".\"}; design_brief {\"site\":\".\",\"set\":{\"audience\":\"local diners\"},\"add\":{\"decisions\":\"one accent colour\"}}.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "add": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "string",
+              "array"
+            ]
+          },
+          "type": "object"
+        },
+        "set": {
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": "object"
+        },
+        "site": {
+          "description": "Site folder, one the server was started with.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "site"
+      ],
+      "type": "object"
+    },
+    "name": "design_brief",
+    "title": "Design brief"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "readOnlyHint": false
+    },
+    "description": "The design-system grade: show it, or move one axis (adopt, colour, type, space, shape, motion). Examples: design_grade {\"site\":\".\",\"axis\":\"show\"}; design_grade {\"site\":\".\",\"axis\":\"colour\",\"contrast\":0.2,\"dry_run\":false}.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "axis": {
+          "enum": [
+            "show",
+            "adopt",
+            "colour",
+            "type",
+            "space",
+            "shape",
+            "motion"
+          ],
+          "type": "string"
+        },
+        "base": {
+          "type": "number"
+        },
+        "brand": {
+          "type": "string"
+        },
+        "contrast": {
+          "type": "number"
+        },
+        "corner": {
+          "type": "number"
+        },
+        "density": {
+          "type": "number"
+        },
+        "display": {
+          "type": "string"
+        },
+        "distance": {
+          "type": "number"
+        },
+        "dry_run": {
+          "type": "boolean"
+        },
+        "easing": {
+          "type": "string"
+        },
+        "edge": {
+          "type": "number"
+        },
+        "grouping": {
+          "type": "number"
+        },
+        "hue": {
+          "type": "number"
+        },
+        "operation_id": {
+          "type": "string"
+        },
+        "radius": {
+          "type": "number"
+        },
+        "radius_px": {
+          "type": "number"
+        },
+        "ratio": {
+          "type": "string"
+        },
+        "saturation": {
+          "type": "number"
+        },
+        "seat": {
+          "type": "boolean"
+        },
+        "shadow": {
+          "type": "string"
+        },
+        "site": {
+          "description": "Site folder, one the server was started with.",
+          "type": "string"
+        },
+        "speed": {
+          "type": "number"
+        },
+        "temperature": {
+          "type": "number"
+        },
+        "tempo": {
+          "type": "number"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "site",
+        "axis"
+      ],
+      "type": "object"
+    },
+    "name": "design_grade",
+    "title": "Design grade"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "readOnlyHint": false
+    },
+    "description": "Images: add, crop, resize or make responsive. Examples: asset_edit {\"site\":\".\",\"action\":\"add\",\"name\":\"photo.jpg\",\"source\":\"/abs/photo.jpg\"}; asset_edit {\"site\":\".\",\"action\":\"resize\",\"path\":\"img/photo.jpg\",\"width\":800}.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "add",
+            "crop",
+            "resize",
+            "responsive"
+          ],
+          "type": "string"
+        },
+        "digest": {
+          "description": "The page's digest, with element.",
+          "type": "string"
+        },
+        "dry_run": {
+          "type": "boolean"
+        },
+        "element": {
+          "type": "integer"
+        },
+        "file": {
+          "description": "The page to set the image on.",
+          "type": "string"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "name": {
+          "description": "add: the new file's name.",
+          "type": "string"
+        },
+        "operation_id": {
+          "type": "string"
+        },
+        "path": {
+          "description": "crop, resize, responsive: the site's image.",
+          "type": "string"
+        },
+        "site": {
+          "description": "Site folder, one the server was started with.",
+          "type": "string"
+        },
+        "source": {
+          "description": "add: absolute path of the image to copy in.",
+          "type": "string"
+        },
+        "width": {
+          "type": "integer"
+        },
+        "x": {
+          "type": "integer"
+        },
+        "y": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "site",
+        "action"
+      ],
+      "type": "object"
+    },
+    "name": "asset_edit",
+    "title": "Asset edit"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "readOnlyHint": false
+    },
+    "description": "Take a saved change back, by receipt or the newest. Examples: history_undo {\"site\":\".\",\"last\":true}; history_undo {\"site\":\".\",\"receipt\":\"r-0007\"}.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "last": {
+          "type": "boolean"
+        },
+        "receipt": {
+          "type": "string"
+        },
+        "site": {
+          "description": "Site folder, one the server was started with.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "site"
+      ],
+      "type": "object"
+    },
+    "name": "history_undo",
+    "title": "History undo"
+  }
+]

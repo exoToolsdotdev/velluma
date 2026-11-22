@@ -1,0 +1,10 @@
+:root { --ink: #14232e; --paper: #f2f6f8; --accent: #0b7a75; --space: 1.5rem; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; color: var(--ink); background: var(--paper); line-height: 1.6; }
+nav, main, footer { max-width: 46rem; margin: 0 auto; padding: var(--space); }
+nav { display: flex; gap: var(--space); border-bottom: 2px solid var(--accent); }
+nav a { color: var(--ink); text-decoration: none; font-weight: 600; }
+nav a[aria-current] { color: var(--accent); }
+h1 { font-size: 2.25rem; margin-top: 0; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #c9d6dc; }

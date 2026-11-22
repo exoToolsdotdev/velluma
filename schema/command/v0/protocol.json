@@ -1,0 +1,12 @@
+{
+  "capabilities": {
+    "tools": {
+      "listChanged": true
+    }
+  },
+  "protocolVersion": "2025-06-18",
+  "serverInfo": {
+    "name": "velluma",
+    "version": "0.1.0-beta.2"
+  }
+}

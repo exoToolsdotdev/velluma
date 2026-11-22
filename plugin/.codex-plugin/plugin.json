@@ -1,0 +1,20 @@
+{
+  "name": "velluma",
+  "version": "0.1.0",
+  "description": "Build and change websites with Velluma: design-system-first skills, a sceptical design critic, guarded edits, renders with measured defects and a stop check.",
+  "author": { "name": "exoTools", "url": "https://velluma.exotools.dev" },
+  "homepage": "https://velluma.exotools.dev",
+  "license": "MIT",
+  "keywords": ["website", "web-design", "html", "css"],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "hooks": "./hooks/codex-hooks.json",
+  "interface": {
+    "displayName": "Velluma",
+    "shortDescription": "Build and change websites like a designer",
+    "developerName": "exoTools",
+    "category": "Developer Tools",
+    "capabilities": ["Read", "Write"],
+    "websiteURL": "https://velluma.exotools.dev"
+  }
+}
