@@ -1,13 +1,13 @@
 # CLI and MCP surface
 
 Both are adapters over the five host calls (query, plan, stage, commit, undo). Neither holds editing
-logic. Schemas and JSON shapes come from the core's generated types; this file fixes names, flow and exit codes only.
+logic. Schemas and JSON shapes are generated from the engine; this file fixes names, flow and exit codes only.
 
 ## Targets across invocations
 
-A CLI call is one process, so an `AuthoredObjectRef` dies with it (a ref cannot survive a new snapshot,
-because offsets are reused). The CLI addresses a CSS declaration by the core's `CssDeclarationLocator` and resolves it on every
-call with `FactQuery::ResolveCssDeclaration`:
+A CLI call is one process, so a ref dies with it (a ref cannot survive a new snapshot,
+because offsets are reused). The CLI addresses a CSS declaration by file, selector and property, and resolves it on every
+call:
 
 - `--file <path>` relative to the site root, `--selector '<exact authored spelling>'`, `--property <exact spelling>`;
 - `--digest <sha256>` of that document, taken from the `find` output; a changed document refuses with
@@ -16,8 +16,8 @@ call with `FactQuery::ResolveCssDeclaration`:
   they write to an element by number, and refuse without it; a `--dry-run` preview may go without;
 - `--occurrence <k>`, one-based in source order, only when several declarations match. Without it, two or more matches
   refuse and list the candidates; resolution never picks the first. Zero is a usage error.
-HTML text uses `HtmlTextLocator`: path, exact source digest and element ordinal. Text edits may add an expected-text
-guard. The current `find text` and `text --element` paths resolve through the typed core. Insertion has a separate command and
+HTML text is addressed by path, exact source digest and element ordinal. Text edits may add an expected-text
+guard. `find text` and `text --element` resolve through the engine. Insertion has a separate command and
 MCP tool. JSX, Astro, Vue and Svelte expose their own supported facts and guarded text operations.
 The MCP server is one long-lived process, so it may return host-issued refs that stay valid until the snapshot changes;
 a stale ref refuses the same way.
@@ -99,6 +99,8 @@ Keep their own default, because each writes one file: create page, page duplicat
 | `velluma observe [--page P] [--widths 390,768,1280] [--selector S \| --file F --element N]` | none; runs `velluma-app --observe` with a fixed read-only extraction, MCP `observe` | one JSON line: per width the viewport, the document's scroll size, and per element a box and a named set of computed properties, with the source element and line when matched |
 | `velluma check [--page P] [--widths 390,768,1280] [--strict] [--code C,...]` | engine facts for the source codes, then the same window for the measured ones, MCP `check` | one JSON line of typed findings (code, element, file, line, measured numbers, next action); exit 0 with findings, nonzero only when it cannot run or with `--strict` and findings |
 | `velluma snapshots` | canvas `snapshots` | snapshots oldest first with file count and bytes; damaged manifests |
+| `velluma project export [site] --out FILE` | local host | write the site's History, snapshots and publish settings to a progress bundle |
+| `velluma project import FILE [--to site] [--replace]` | local host | bring progress into an existing site folder; `--replace` keeps the previous progress aside |
 | `velluma snapshot save <name>` | canvas `snapshot-create` | the saved name, file count, bytes; skipped paths with their reason |
 | `velluma snapshot compare <name> [--with <other>]` | canvas `snapshot-compare` | added, removed and changed files; changed text as `+added -removed` |
 | `velluma snapshot restore <name> [--dry-run] [--yes]` | canvas `snapshot-restore-propose`, then `proposal-apply` | the files a restore changes; with `--yes`, one History entry that Undo reverses |
@@ -138,7 +140,7 @@ Keep their own default, because each writes one file: create page, page duplicat
 | `velluma add --block ID [--file F] [--into N] [--src PATH] [--copy JSON]` | query, plan, stage, commit unless `--dry-run` | the plan, or the receipt id; the block is the last child of `--into`, else of the page's `main`, as `insert --tree` writes it. A page with no stylesheet gets the root `styles.css`, linked, in the same receipt; a Tailwind site gets utility classes. An unknown block lists the valid names |
 | `velluma grade adopt [--apply]` | query, plan, stage, commit with `--apply` | the report line (tokens created and reused, uses replaced per kind, what was left and why, coverage), then the plan or the receipt id; every literal that a token already holds exactly, or a new token can hold, becomes `var(--token)`, an alpha colour becomes `rgb(from var(--token) r g b / A)`; all in one receipt. Left in place: `hsl()`, `oklch()` and fractional `rgb()` colours, values with `var()`, `!important` declarations, and files not proven to load the token's stylesheet |
 | `velluma grade show` | query | the site's design system: palette colours with their roles, type sizes and the estimated scale, spacing, radii, shadows, durations and easings, and how much of it is held in tokens |
-| `velluma grade colour\|type\|space\|shape\|motion [--<setting> V]... [--apply]` | query, plan, stage, commit with `--apply` | the report line, then the plan or the receipt id; every value of that kind moves together in one receipt. colour: `--hue --temperature --saturation --contrast --brand`; type: `--base --ratio --display --text`; space: `--density`; shape: `--radius --radius-px --shadow`; motion: `--speed --easing --distance`. MCP: one `grade` tool with `axis` |
+| `velluma grade colour\|type\|space\|shape\|motion [--<setting> V]... [--apply]` | query, plan, stage, commit with `--apply` | the report line, then the plan or the receipt id; every value of that kind moves together in one receipt. colour: `--hue --temperature --saturation --contrast --brand --role`; type: `--base --ratio --display --text`; space: `--density`; shape: `--radius --radius-px --shadow`; motion: `--speed --easing --distance`. MCP: one `grade` tool with `axis` |
 | `velluma look apply --name ID` | query, plan, stage, commit unless `--dry-run` | the plan, or the receipt id; the look's tokens set where they are declared and added to `:root` otherwise, its fonts imported once, all in one receipt |
 | `velluma compose --brief JSON [--file F]` | query, plan, stage, commit unless `--dry-run` | the plan, or the receipt id. The brief is `{"name","purpose","look","sections":[{"block","copy":{SLOT:TEXT},"links":{SLOT:ADDRESS},"id"}],"description","lang"}`; the look, the title, description and `lang` of the head and every section are one receipt with one Undo, a stylesheet created for a page with none included. A slot left out gets neutral words from `name` and `purpose`; the caller's own model writes the copy. A `#anchor` link names a section `id`; a call to action with no address links to the next section that has an id, and every other link still at `#` is listed in `unlinked`. A description meta the page already has is updated in the same receipt. HTML, JSX, Astro, Vue and Svelte pages take the sections and the look; a page without a head lists the fields it could not set in `not_set`. An unknown block, look or slot is refused before anything is written, with the valid names listed |
 | `velluma motion list` | none | the site's motion: each moving rule with its trigger (`load`, `view`, `scroll`, `state:hover`, `change`), keyframes and whether a reduced-motion rule covers it, every `@keyframes` block, and how many animations have no reduced-motion rule |
@@ -182,6 +184,8 @@ Keep their own default, because each writes one file: create page, page duplicat
 | `velluma publish run --target T` | run (see `--dry-run`) | the delivery result |
 | `velluma publish history [--limit N]` | query | past deliveries, newest first |
 | `velluma license status`, `activate`, `check`, `deactivate` | query or license change | the license state; `deactivate --local` asks for `--yes` unless stdin is a terminal |
+| `velluma license trial [--yes]` | start or recover this computer's trial | the trial state. Asks for consent unless `--yes` is passed |
+| `velluma logs` | local diagnostics | recent events and their operation IDs |
 | `velluma update check` or `velluma update install` | query or install | the update check, or the install result |
 | `velluma plugin install PATH [--yes]` | install into the app's data folder by hash; without `--yes` it only lists the capabilities asked for, each in plain words with its reason | the manifest and its capabilities (no MCP tool: granting a plugin is a person's act) |
 | `velluma plugin list` | query | the installed plugins and their capabilities (MCP `plugin_list`) |
@@ -192,6 +196,16 @@ Keep their own default, because each writes one file: create page, page duplicat
 The generated contract supplies each tool's typed input definitions. The catalogue includes creation, HTML structure, grouped CSS edits and supported
 framework operations alongside query, status and Undo. Read the live catalogue with `tools/list`;
 this command summary is not an exhaustive operation list.
+
+`site_map` sets `truncated` when file or stylesheet coverage has a gap. Each `skipped` entry
+gives the site-relative file or unresolved stylesheet href and a `reason`, such as `invalid_utf8`,
+`too_large`, `page_limit`, `unresolved_stylesheet`, `attribute_too_large`, `unindexed_import`, `unindexed_rule` or `label_too_large`.
+The map reports remote and unresolved links as unreadable. It reads local stylesheets and inline CSS.
+CSS imports are reported as coverage gaps.
+Inline owners name the HTML file and the line containing the rule. Known rules appear under `classes`.
+When coverage is incomplete, the page sets `class_ownership_complete` to false and lists classes with
+no confirmed owner in `unknown_classes`. With complete coverage they appear in `unowned_classes`.
+An oversized class attribute or label that needs entity decoding leaves the page's other facts available.
 
 Global flags: `--json` (every host response as one JSON line, in order; the last line is the result; schema-versioned from the generated types), `--operation-id <id>` (retry with
 the same id after a timeout; never a new mutation), `-q`. a write command without `--dry-run` asks for confirmation on a
@@ -225,7 +239,7 @@ in all three.
 
 0 done or unchanged; 1 refused (the code and the next action on stderr); 2 recovery needed (no further write is
 admitted until `status` shows it resolved); 3 usage; 4 internal error. Every refusal names the file, the line where one
-applies, and the next action (AGENTS.md). When the engine knows more, the refusal carries an optional `detail`
+applies, and the next action. When the engine knows more, the refusal carries an optional `detail`
 (wire field, absent when empty): the element and line, the attribute or tag, or the id it found, and why. The CLI prints
 it under the reason and MCP returns it in the text and in `structured.detail`.
 
@@ -244,8 +258,8 @@ its process, so the same write after a dry run plans again against the guarded r
 ## Explain, observe and check
 
 `explain` reads source only, through the engine: the file's elements (HTML, JSX, Astro, Vue and Svelte, numbered as
-`find elements` numbers them) and its CSS declarations, matched with the host's one selector matcher
-(`host/selector_match.rs`). A page takes its own `<style>` blocks and the local stylesheets it links, in document
+`find elements` numbers them) and its CSS declarations, matched with the host's one selector matcher.
+A page takes its own `<style>` blocks and the local stylesheets it links, in document
 order; a component file takes its own style blocks and every stylesheet of the site. It evaluates `min-width`,
 `max-width` and range media conditions at `--width`, and orders the cascade by importance, inline style, layer,
 specificity and source order. What it cannot decide lands in `partial`: unread selectors and at-rules, undecided
@@ -253,7 +267,7 @@ pseudo-classes, attributes a component file does not list, conditions other than
 utilities and page scripts.
 
 `observe` and `check` measure with `velluma-app --observe`, which runs one fixed script
-(`crates/platform/src/cli/extract.js`) per width in the render window's request context. The script only reads layout
+per width in the render window's request context. The script only reads layout
 and computed style; the caller supplies a CSS selector as data and never code. `check` reads the source findings
 (`MISSING_ALT`, `MISSING_TITLE`, `MISSING_DESCRIPTION`, `MISSING_LANG`, `EMPTY_LINK`, `OFF_SCALE`,
 `MISSING_SOCIAL_PREVIEW`, `MISSING_ICON`, `PHONE_NOT_LINKED`, `ADDRESS_NOT_LINKED`, `NO_CURRENT_PAGE`, `COUNT_MISMATCH`, `REVEAL_HIDES_CONTENT`) without the
@@ -281,7 +295,7 @@ times and numbers with symbols are not counts. The engine does not list
 ## Render
 
 `velluma render` and the MCP tool `render` let an agent see a page it built. The CLI cannot link the browser, so it
-runs the `velluma-app` binary beside the current executable with `--render`: windowless (`QT_QPA_PLATFORM=offscreen`),
+runs the `velluma-app` binary beside the current executable with `--render`: windowless,
 no shell, the page opened through the site origin the canvas uses. The window makes lazy images eager, scrolls the page
 once so scroll-reveal sections fire, then waits for image decode, `document.fonts.ready` and two frames (6 s in all), and
 captures Chromium's own screenshot of the page.
@@ -316,4 +330,3 @@ captures Chromium's own screenshot of the page.
   say how many images showed blank and whether the 6 s wait ran out.
 - A render stops after 30 s with a named error. A missing `velluma-app` binary is an error naming its path.
 - Exit codes: 1 for a refused argument or project, 4 for a failed or timed-out window.
-- Direct run of the window, for a check: `QT_QPA_PLATFORM=offscreen CEF_PATH=<cef folder> velluma-app --render <site-abs> --page index.html --width 1440 --height 900 [--full-page] --out <abs.png> --cache <abs folder that does not exist yet>`; it prints one JSON report line on success and removes the cache folder it created.

@@ -1,18 +1,18 @@
 # MCP tools
 
-Generated from the tool catalog by `mcp::tools::tests::the_tool_table_is_current`; do not edit by hand.
+Generated from the tool catalog; do not edit by hand.
 
-This table is every tool, the default `--tools all`. With `--tools agent`, tools/list shows `brief`, `guide`, `site_map`, `render`, `check`, `page_new`, `write`, `find_elements`, `inspect`, `text`, `attr`, `style`, `css_rules`, `insert`, `move`, `delete`, `tokens`, `fonts`, `font_add`, `asset_add`, `asset_crop`, `asset_resize`, `asset_responsive`, `grade`, `undo`, `history` and `more`; `more` lists the rest by name and runs any of them by name with its arguments. Every tool here still answers tools/call under either profile.
+This table is every tool, the default `--tools all`. With `--tools agent`, tools/list shows `brief`, `guide`, `site_map`, `look`, `render`, `check`, `page_new`, `write`, `inspect`, `text`, `attr`, `style`, `css_rules`, `insert`, `move`, `delete`, `tokens`, `fonts`, `font_add`, `asset_add`, `asset_crop`, `asset_resize`, `asset_responsive`, `grade`, `undo`, `history` and `more`; `more` lists the rest by name and runs any of them by name with its arguments. Every tool here still answers tools/call under either profile.
 
 | Tool | Takes | Does |
 | --- | --- | --- |
 | `info` |  | Open a site and list its HTML and CSS files with their digests. Call it first, then find_elements or find_css on one file. |
 | `pages` |  | List every page with route, file, format, title and links. Read it before page_new, page_copy, page_rename or page_delete. |
-| `site_map` |  | Map an existing site: each page's title, headings and stylesheets, and the file and rule that own each class. Read it before editing a site you did not build. |
+| `site_map` |  | Map page titles, headings, linked stylesheets, confirmed class owners and gaps in coverage. |
 | `links` | `broken?`, `file?` | List the links of one file, or of every page, with the element numbers link_set takes; with broken, the addresses that lead nowhere. Read it before link_set. |
 | `repeated` |  | List the shared fragments of the plain HTML pages, with the pages that hold each and the element numbers repeated_edit takes. Read it first. |
 | `repeated_edit` | `digest`, `element`, `file`, `name?`, `source?`, `text?`, `value?` | Rewrite one shared fragment on every page that holds it, with source, text, or name and value. Read repeated first, and the page digest with info or find_elements; plans unless dry_run is false. |
-| `page_new` | `contents?`, `file?`, `format?`, `nav?`, `replace?`, `route?`, `title?` | Make a new page: a route in the site's own format, or a file with its contents, an .html page or a .css stylesheet. Read pages first; a route can also add a nav link. |
+| `page_new` | `contents?`, `file?`, `format?`, `nav?`, `replace?`, `route?`, `title?` | Make a new page: a route in the site's own format, or a file with its contents, an .html page or a .css stylesheet. Use `site_map` to see the existing pages. A route can also add a nav link. |
 | `page_copy` | `from`, `to` | Copy a page to a new route and adjust its relative links. Read pages first, then call with from and to. |
 | `page_rename` | `from`, `to` | Move a page to a new route and rewrite every link to it. Read pages first; plans unless dry_run is false. |
 | `page_delete` | `retarget?`, `route` | Remove a page and retarget the links that point to it. Read pages first; plans unless dry_run is false. |
@@ -33,29 +33,29 @@ This table is every tool, the default `--tools all`. With `--tools agent`, tools
 | `component_of` | `component?`, `element?`, `file` | Find a component's definition from one of its instances (file and element), or its instances from the definition (file and component). Read find_components first. |
 | `find_keyframes` |  | List every @keyframes block with its stops, use counts and the files that did not parse. Read it before keyframe_edit. |
 | `token_coverage` | `file` | Report whether one stylesheet has complete CSS variable coverage. Read it before changing a design token with design. |
-| `text` | `block?`, `digest?`, `element?`, `expected_text?`, `file`, `select?`, `text_node?`, `to` | Change the words on a page. For HTML, send select alone, or element with the digest from find_elements; text_node for components and block for Markdown take the digest too. |
+| `text` | `block?`, `definition_instances?`, `digest?`, `element?`, `expected_text?`, `file`, `select?`, `text_node?`, `to` | Change the words on a page. Take the number and digest from `look` or its element listing. Send element for HTML, text_node for components, or block for Markdown. HTML also accepts select alone. |
 | `frontmatter` | `digest`, `file`, `key`, `to` | Change one frontmatter value of a Markdown or MDX page, such as its title. Read the file digest with info, then call with the key and the new value. |
-| `attr` | `digest?`, `element?`, `file`, `name`, `select?`, `to` | Change an attribute on a page: any one the element takes (class, src, alt, href, id, lang, rel, aria-*, data-*), in HTML or component files. Read the digest and number with find_elements, then call, or send select. |
-| `insert` | `alt?`, `css?`, `digest?`, `element?`, `file`, `href?`, `kind?`, `on_conflict?`, `placement`, `select?`, `src?`, `text?`, `tree?` | Add a paragraph, link, image or section, or a block of elements with its CSS, to a page. Read the digest and number with find_elements, then call with kind or tree. In an HTML page, send select instead of element and digest. |
-| `duplicate` | `digest`, `element`, `file` | Copy one element of a JSX, TSX, Astro, Vue or Svelte file next to itself. Read the digest and number with find_elements, then call. |
-| `delete` | `digest?`, `element?`, `file`, `select?` | Remove one element and what it holds from a page. Read the digest and number with find_elements, then call. |
-| `move` | `anchor`, `digest?`, `element?`, `file`, `placement`, `select?` | Move one element before or after another, or inside a container, in the same file. Read the digest and both numbers with find_elements, then call. |
-| `group` | `digest`, `elements`, `file`, `tag` | Wrap adjacent sibling elements of one file in a container. Read the digest and numbers with find_elements, then call with the numbers in elements and a tag. |
-| `ungroup` | `digest`, `element`, `file` | Remove a container and keep what is inside it. Read the digest and number with find_elements, then call; a container with attributes other than class or title is refused. |
-| `batch` | `action`, `anchor?`, `placement?`, `targets` | Duplicate, delete or move several component elements, across files, as one change with one Undo. Read each digest and number with find_elements; plans unless dry_run is false. |
-| `style` | `block?`, `changes?`, `conditions?`, `digest?`, `edits?`, `element?`, `file?`, `if_absent?`, `inventory?`, `new_class?`, `occurrence?`, `property?`, `rules?`, `select?`, `selector?`, `state?`, `style_element?`, `to?`, `width?` | Change how the site looks. Read the digest with find_css or find_elements, then call with exactly one target: selector, element, select, block, rules, changes or edits, and property with to. |
+| `attr` | `definition_instances?`, `digest?`, `element?`, `file`, `name`, `select?`, `to` | Change an attribute on a page: any one the element takes (class, src, alt, href, id, lang, rel, aria-*, data-*), in HTML or component files. Use the digest and number from `look` or its element listing, or send select for HTML. |
+| `insert` | `alt?`, `css?`, `digest?`, `element?`, `file`, `href?`, `kind?`, `on_conflict?`, `placement`, `select?`, `src?`, `text?`, `tree?` | Add a paragraph, link, image or section, or a block of elements with its CSS, to a page. Use `look` or its element listing for the digest and number, and pass kind or tree. In an HTML page, send select instead of element and digest. |
+| `duplicate` | `digest`, `element`, `file` | Copy one element of a JSX, TSX, Astro, Vue or Svelte file next to itself. Use the digest and number from `look` or its element listing. |
+| `delete` | `digest?`, `element?`, `file`, `select?` | Remove one element and what it holds from a page. Use the digest and number from `look` or its element listing. |
+| `move` | `anchor`, `digest?`, `element?`, `file`, `placement`, `select?` | Move one element before or after another, or inside a container, in the same file. Use the element listing in `look` for the digest and both numbers. |
+| `group` | `digest`, `elements`, `file`, `tag` | Wrap adjacent sibling elements of one file in a container. Use the element listing in `look` for the digest and numbers, and pass the numbers in elements with a tag. |
+| `ungroup` | `digest`, `element`, `file` | Remove a container and keep what is inside it. Use the digest and number from `look` or its element listing. The container may have only class and title attributes. |
+| `batch` | `action`, `anchor?`, `placement?`, `targets` | Duplicate, delete or move several component elements, across files, as one change with one Undo. Use the element listing in `look` for each digest and number. Plans unless dry_run is false. |
+| `style` | `block?`, `changes?`, `conditions?`, `digest?`, `edits?`, `element?`, `file?`, `if_absent?`, `inventory?`, `new_class?`, `occurrence?`, `property?`, `rules?`, `select?`, `selector?`, `state?`, `style_element?`, `to?`, `width?` | Change how the site looks. Start with look for the applied declaration and its source digest. Use its revision handles for more rules or elements. Pass one target and the property to change. |
 | `css_rules` | `digest`, `file`, `rules` | Write many rules of one stylesheet in one plan and one Undo. Each rule sets the declarations it holds and adds the rest; a rule the sheet lacks is created after the others. |
 | `layout` | `align?`, `areas?`, `axis?`, `class?`, `column_gap?`, `digest?`, `element?`, `file`, `gap?`, `justify?`, `kind`, `padding?`, `row_gap?`, `select?`, `state?`, `tracks?`, `width?`, `wrap?` | Make an element a stack, grid or block container: direction, wrap, gap, padding, alignment, tracks, areas. Writes the fewest declarations and keeps clamp() and var() as authored. Plans unless dry_run is false. |
 | `size` | `axis`, `class?`, `digest?`, `element?`, `file`, `max?`, `min?`, `mode`, `select?`, `state?`, `value?`, `width?` | Size a child along width or height as fixed, hug or fill for its parent's layout. Refuses with a reason when the parent's layout cannot be proven or cannot honour it. Plans unless dry_run is false. |
 | `intent` | `element`, `file` | Read an element as a layout kind, direction, wrap, gap, padding, alignment and tracks, plus each child's sizing mode, as authored with a certainty per field. Read it before layout or size. |
 | `colors` |  | List every literal color in the site's CSS and where it is used. Read it before recolor or design palette-grade. |
 | `recolor` | `from`, `to` | Replace one color everywhere the CSS uses it. Read colors first; plans unless dry_run is false. |
-| `tokens` |  | List every design token with type, value, alias target, base value through its alias chain, value per mode, file, uses and the locators style changes takes. Read it before token_new, token_mode, design or style. |
+| `tokens` |  | List every design token with type, value, alias target, base value through its alias chain, value per mode, file, uses and the locators style changes takes. Read it before editing tokens or CSS. |
 | `conditions` |  | List the site's condition axis: viewport, container, scheme and motion queries with width and rule count, the direction (mobile-first, desktop-first or mixed), and Tailwind screens. Read it before writing under a media query. |
 | `token_new` | `tokens` | Create several design tokens, such as a type or spacing scale, in one change. A row gives a value, or an alias naming a declared token, written as var(--x). Read tokens first; plans unless dry_run is false. |
 | `token_mode` | `condition?`, `name`, `selector?`, `tokens` | Redefine declared tokens in one block, under a selector such as [data-theme=dark] or a condition such as @media (prefers-color-scheme: dark), as one change. Read tokens first; plans unless dry_run is false. |
 | `token_scale` | `base`, `down?`, `fluid?`, `kind`, `max_ratio?`, `max_width?`, `min_width?`, `names?`, `ratio?`, `steps?`, `up?` | Write a type or space scale as tokens in one change. Type: base px and ratio, steps down and up, optionally fluid with clamp(). Space: base px and a list of multiples. Plans unless dry_run is false. |
-| `grade` | `axis`, `base?`, `brand?`, `contrast?`, `corner?`, `density?`, `display?`, `distance?`, `easing?`, `edge?`, `grouping?`, `hue?`, `radius?`, `radius_px?`, `ratio?`, `saturation?`, `seat?`, `shadow?`, `speed?`, `temperature?`, `tempo?`, `text?` | Grade the whole site. show reads its design system; adopt makes literals tokens, no visible change (on a client's site only when asked); colour, type, space, shape and motion move every value of a kind. Plans unless dry_run is false. |
+| `grade` | `axis`, `base?`, `brand?`, `contrast?`, `corner?`, `density?`, `display?`, `distance?`, `easing?`, `edge?`, `grouping?`, `hue?`, `radius?`, `radius_px?`, `ratio?`, `role?`, `saturation?`, `seat?`, `shadow?`, `speed?`, `temperature?`, `tempo?`, `text?` | Grade the whole site. show reads its design system; adopt makes literals tokens, no visible change (on a client's site only when asked); colour, type, space, shape and motion move every value of a kind. Plans unless dry_run is false. |
 | `hardcoded` |  | List repeated literal colors, fonts, sizes and spacings in CSS, with counts. Read it, then call design literal-promote to make one a token. |
 | `fonts` |  | List the font families the site uses, with its @font-face rules and font links. Read it before font_add or design font-assign. |
 | `text_styles` |  | List named text styles: classes that hold font family, size, weight, line height and letter spacing. Read it before design text-style actions. |
@@ -96,12 +96,12 @@ This table is every tool, the default `--tools all`. With `--tools agent`, tools
 | `look_stack` | `add?`, `entries?`, `flatten?`, `layer?`, `on?`, `refresh?`, `remove?`, `rename?`, `sheet?`, `strength?`, `to?` | List the look stack's layers, or change one: add a layer of entries, switch it on or off, set its strength, move, rename or remove it. The site's own rules stay as written; each change is one Undo. Plans unless dry_run is false. |
 | `distance` | `file?`, `mark?` | How far a page's look is from its mark, as a number from 0 with three parts (tokens, surfaces, layout), read from the render at 360, 768 and 1440 px. mark saves the page's look as the new mark. Informs; refuses nothing. |
 | `assets` |  | List every image with its uses and whether it is used, unsure or unused, plus broken addresses. Read it before any asset tool. |
-| `asset_add` | `alt?`, `attr?`, `digest?`, `element?`, `file?`, `name`, `source` | Copy an image into the site's asset folder under a safe name. With file and element, also set it on that element at the digest from info or find_elements. Limit 8 MiB. |
+| `asset_add` | `alt?`, `attr?`, `digest?`, `element?`, `file?`, `name`, `source` | Copy an image into the site's asset folder under a safe name. To set it on a page element, use the file, digest and number from `look` or its element listing. Limit 8 MiB. |
 | `asset_replace` | `confirm?`, `path`, `source` | Swap an image's bytes so every use follows. Read assets first; an image with unsure uses is refused unless confirm is true. |
 | `asset_optimize` | `confirm?`, `max_width?`, `path`, `to?` | Make a PNG or JPEG smaller, at most max_width pixels wide, or convert it with to webp. Read assets first; unsure uses need confirm. |
-| `asset_crop` | `alt?`, `attr?`, `confirm?`, `element?`, `every?`, `file?`, `height`, `path`, `to?`, `width`, `x`, `y` | Save a cropped copy of an image beside it: the frame x, y, width and height in its own pixels. Read assets first; plans unless dry_run is false. |
-| `asset_resize` | `alt?`, `attr?`, `confirm?`, `element?`, `every?`, `file?`, `path`, `to?`, `width` | Save a resized copy of an image beside it, scaled to width with its proportions kept. Read assets first; plans unless dry_run is false. |
-| `asset_responsive` | `digest`, `element`, `file`, `path`, `sizes?` | Make an image responsive with a srcset of resized copies on one element. Read assets first, and the page digest and element with find_elements; plans unless dry_run is false. |
+| `asset_crop` | `alt?`, `attr?`, `confirm?`, `element?`, `every?`, `file?`, `height`, `path`, `to?`, `width`, `x`, `y` | Save a cropped copy of an image beside it: the frame x, y, width and height in the source image's pixels. Plans unless dry_run is false. |
+| `asset_resize` | `alt?`, `attr?`, `confirm?`, `element?`, `every?`, `file?`, `path`, `to?`, `width` | Save a resized copy of an image beside it, scaled to width with its proportions kept. Plans unless dry_run is false. |
+| `asset_responsive` | `digest`, `element`, `file`, `path`, `sizes?` | Make an image responsive with a srcset of resized copies on one element. Use the page digest and number from `look` or its element listing. Plans unless dry_run is false. |
 | `asset_remove` | `confirm?`, `path` | Remove an image that no page uses. Read assets first; a proven use refuses, unsure uses need confirm. Plans unless dry_run is false. |
 | `undo` | `last?`, `receipt_id?` | Take back a saved change by its receipt id, or the newest with last: true; give exactly one. Read history for the ids. |
 | `redo` | `last?`, `receipt_id?` | Bring back an undone change by the receipt id of its undo, or the newest with last: true; give exactly one. Refuses when the file changed since. |
@@ -117,7 +117,8 @@ This table is every tool, the default `--tools all`. With `--tools agent`, tools
 | `explain` | `element`, `file`, `property`, `state?`, `width?` | Why a property has its value on an element, read from source: matching rules in cascade order with file, line and condition, the winner, set here or inherited, what it overrides. Read find_elements for the element. |
 | `observe` | `element?`, `file?`, `page?`, `selector?`, `widths?` | See the page as rendered: boxes and computed properties per element at each width, from the headless renderer. Narrow it with selector, or with file and element. Plain HTML sites only. |
 | `check` | `baseline?`, `codes?`, `page?`, `states?`, `widths?` | Check a page after a change: typed findings such as OVERFLOW_X, TEXT_CONTRAST, TAP_TARGET and OFF_SCALE, with element, line, numbers and next action; 5 rows per code, counts has every total. Findings are not errors. |
-| `inspect` | `crop?`, `element?`, `file?`, `page?`, `properties?`, `select?`, `set?`, `state?`, `widths?` | One element in one call: source line, box and container per width, overflow, the winning rule per property with file and line, its token and reach, and an optional crop. Read find_elements first. |
+| `inspect` | `crop?`, `element?`, `file?`, `page?`, `properties?`, `select?`, `set?`, `state?`, `widths?` | One element in one call: source line, box and container per width, overflow, the winning rule per property with file and line, its token and reach, and an optional crop. Use the element number from `look` or its element listing. |
+| `look` | `arguments?`, `compare_to?`, `file?`, `offset?`, `properties?`, `request?`, `revision?`, `routes?`, `value?`, `view?` | See the subject in phone and desktop crops. Read hierarchy, style owners, failed checks and preserve targets in site_data. Edit with the selected element and its page sha256. Page through evidence with the revision. |
 | `publish_targets` |  | List where the site can be published, with each tool's install state and limits. Call it first, then publish_plan. |
 | `publish_plan` | `branch?`, `netlify_site?`, `output?`, `project?`, `remote?`, `target`, `to?` | Show what publishing would do, with the checks, the commands and a confirm token. Read publish_targets first, then call publish_run with the token. |
 | `publish_run` | `branch?`, `confirm?`, `netlify_site?`, `output?`, `project?`, `remote?`, `save_settings?`, `target`, `to?` | Publish the site: build, check, and send it through the target's own tool. Needs the confirm token from publish_plan; a dry run needs none. |
@@ -126,6 +127,31 @@ This table is every tool, the default `--tools all`. With `--tools agent`, tools
 | `plugin_run` | `action`, `args?`, `id` | Run one action of an installed plugin on the site. The plugin proposes; the proposal is planned like any change, bound to the file digests it read, and written as one change with one Undo. Plans unless dry_run is false. |
 | `guide` | `kind?` | Expert notes for a kind of site: where its idea comes from, composition, images, type, what visitors expect and what looks generic. Weigh them; they are not steps. With no kind, lists the kinds. Read-only; takes no site. |
 | `brief` | `add?`, `drop?`, `replace?`, `set?`, `source?` | The site's brief: name, purpose, audience, voice, one-sentence direction, the person's constraints, decisions and exceptions. Read it first; write the direction before the design system. |
+
+## Look packet
+
+The initial Look response holds `cuts`, `routes` in `site_data`. A cut's `route_index` is zero-based. `check_counts.omitted` counts findings left out of a route. A used-value row can carry `also_at_widths` when its value and owner evidence match at those widths.
+
+| Object | Fields |
+| --- | --- |
+| Route | `ancestors`, `check_counts`, `check_uncertainty`, `children`, `failed_checks`, `page`, `preserve`, `selected`, `selector`, `sha256`, `used`, `widths` |
+| Check counts | `EMPTY_LINK`, `OVERFLOW_X`, `TEXT_CONTRAST`, `TEXT_OVERLAP`, `omitted` |
+| Used value | `also_at_widths`, `computed`, `owner`, `source_status`, `uncertainty`, `width` |
+| Cut | `key`, `n`, `route`, `route_index` |
+
+## Look drill-down
+
+Pass the Look `revision` with a `view`. Each result holds its revision and these fields in `site_data`. The `checks` view takes a route file and pages its captured findings.
+
+| View | Fields in `site_data` |
+| --- | --- |
+| `source` | `bytes`, `digest`, `file`, `next`, `offset`, `text` |
+| `find_css` | `digest`, `file`, `next`, `returned`, `rows`, `total` |
+| `find_elements` | `columns`, `digest`, `file`, `next`, `response`, `returned`, `rows`, `total` |
+| `coverage` | `files`, `next`, `routes`, `total` |
+| `value` | `bytes`, `encoding`, `next`, `offset`, `text` |
+| `diff` | `before`, `file`, `inserted`, `removed`, `replace`, `revision` |
+| `checks` | `counts`, `findings`, `next`, `offset`, `page`, `total`, `unknown` |
 
 ## Studio profile
 
@@ -142,6 +168,6 @@ This table is every tool, the default `--tools all`. With `--tools agent`, tools
 | `site_check` | `codes?`, `pages?` | Measured defects, broken links and anchors. Examples: site_check {"site":"."}; site_check {"site":".","pages":["index.html"],"codes":["contrast"]}. |
 | `design_seed` | `first_idea?` | A starting point outside your habits: structure, palette, type and an outside source to borrow from. Give first_idea, the image you would build around, and it is kept off the page. Examples: design_seed {"site":"."}; design_seed {"site":"./cafe","first_idea":"an arch over the headline"}. |
 | `design_brief` | `add?`, `set?` | Read or record the site's purpose, audience and decisions. Examples: design_brief {"site":"."}; design_brief {"site":".","set":{"direction":"calm harbour menu in deep blue"}}; a direction of 5+ words unlocks new :root colour and font tokens. |
-| `design_grade` | `axis`, `base?`, `brand?`, `contrast?`, `corner?`, `density?`, `display?`, `distance?`, `dry_run?`, `easing?`, `edge?`, `grouping?`, `hue?`, `operation_id?`, `radius?`, `radius_px?`, `ratio?`, `saturation?`, `seat?`, `shadow?`, `speed?`, `temperature?`, `tempo?`, `text?` | The design-system grade: show it, or move one axis (adopt, colour, type, space, shape, motion). Examples: design_grade {"site":".","axis":"show"}; design_grade {"site":".","axis":"colour","contrast":0.2,"dry_run":false}. |
+| `design_grade` | `axis`, `base?`, `brand?`, `contrast?`, `corner?`, `density?`, `display?`, `distance?`, `dry_run?`, `easing?`, `edge?`, `grouping?`, `hue?`, `operation_id?`, `radius?`, `radius_px?`, `ratio?`, `role?`, `saturation?`, `seat?`, `shadow?`, `speed?`, `temperature?`, `tempo?`, `text?` | The design-system grade: show it, or move one axis (adopt, colour, type, space, shape, motion). Examples: design_grade {"site":".","axis":"show"}; design_grade {"site":".","axis":"colour","contrast":0.2,"dry_run":false}. |
 | `asset_edit` | `action`, `digest?`, `dry_run?`, `element?`, `file?`, `height?`, `name?`, `operation_id?`, `path?`, `source?`, `width?`, `x?`, `y?` | Images: add, crop, resize or make responsive. Examples: asset_edit {"site":".","action":"add","name":"photo.jpg","source":"/abs/photo.jpg"}; asset_edit {"site":".","action":"resize","path":"img/photo.jpg","width":800}. |
 | `history_undo` | `last?`, `receipt?` | Take a saved change back, by receipt or the newest. Examples: history_undo {"site":".","last":true}; history_undo {"site":".","receipt":"r-0007"}. |

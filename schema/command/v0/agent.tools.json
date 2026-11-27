@@ -120,7 +120,7 @@
       "readOnlyHint": true,
       "title": "Site map"
     },
-    "description": "Map an existing site: each page's title, headings and stylesheets, and the file and rule that own each class. Read it before editing a site you did not build.",
+    "description": "Map page titles, headings, linked stylesheets, confirmed class owners and gaps in coverage.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -140,6 +140,9 @@
         "pages": {
           "items": {
             "properties": {
+              "class_ownership_complete": {
+                "type": "boolean"
+              },
               "classes": {
                 "items": {
                   "type": "object"
@@ -155,20 +158,2182 @@
                 },
                 "type": "array"
               },
+              "inline_style": {
+                "type": "boolean"
+              },
+              "stylesheets": {
+                "items": {
+                  "properties": {
+                    "file": {
+                      "type": "string"
+                    },
+                    "readable": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "file",
+                    "readable"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
               "title": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "unknown_classes": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "unowned_classes": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
               }
             },
             "required": [
-              "file"
+              "file",
+              "title",
+              "headings",
+              "stylesheets",
+              "inline_style",
+              "classes",
+              "unowned_classes",
+              "unknown_classes",
+              "class_ownership_complete"
             ],
             "type": "object"
           },
           "type": "array"
+        },
+        "skipped": {
+          "items": {
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file",
+              "reason"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "truncated": {
+          "type": "boolean"
         }
       },
       "required": [
-        "pages"
+        "pages",
+        "truncated",
+        "skipped"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Look"
+    },
+    "description": "See the subject in phone and desktop crops. Read hierarchy, style owners, failed checks and preserve targets in site_data. Edit with the selected element and its page sha256. Page through evidence with the revision.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "description": "Listing filters such as limit and after, or removed_offset and inserted_offset for diff.",
+          "type": "object"
+        },
+        "compare_to": {
+          "description": "An earlier Look handle on this site, for diff.",
+          "type": "string"
+        },
+        "file": {
+          "description": "The site-relative source file for a drill-down.",
+          "type": "string"
+        },
+        "offset": {
+          "description": "The next byte, file or finding offset in source, value, coverage, diff or checks.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "properties": {
+          "description": "Optional CSS properties to inspect.",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 12,
+          "minItems": 1,
+          "type": "array"
+        },
+        "request": {
+          "description": "The person's request, separate from page content. Up to 2048 UTF-8 bytes.",
+          "type": "string"
+        },
+        "revision": {
+          "description": "A previous Look revision handle, for drill-down.",
+          "type": "string"
+        },
+        "routes": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "page": {
+                "description": "A site-relative HTML page.",
+                "type": "string"
+              },
+              "select": {
+                "description": "CSS selector of one visible element or section.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "page",
+              "select"
+            ],
+            "type": "object"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "type": "array"
+        },
+        "site": {
+          "description": "Site folder, one of those the server was started with.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Number from a clipped field. Pass with view value and the same revision.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "view": {
+          "enum": [
+            "source",
+            "find_css",
+            "find_elements",
+            "coverage",
+            "value",
+            "diff",
+            "checks"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "site"
+      ],
+      "type": "object"
+    },
+    "name": "look",
+    "outputSchema": {
+      "anyOf": [
+        {
+          "properties": {
+            "check_uncertainty": {
+              "type": "boolean"
+            },
+            "contact_sheet": {
+              "properties": {
+                "order": {
+                  "type": "string"
+                },
+                "widths": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "widths",
+                "order"
+              ],
+              "type": "object"
+            },
+            "handles": {
+              "properties": {
+                "checks": {
+                  "type": "string"
+                },
+                "coverage": {
+                  "type": "string"
+                },
+                "diff": {
+                  "type": "string"
+                },
+                "find_css": {
+                  "type": "string"
+                },
+                "find_elements": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "source",
+                "find_css",
+                "find_elements",
+                "coverage",
+                "value",
+                "diff",
+                "checks"
+              ],
+              "type": "object"
+            },
+            "more_coverage": {
+              "type": "boolean"
+            },
+            "request": {
+              "type": "string"
+            },
+            "revision": {
+              "type": "string"
+            },
+            "site_data": {
+              "properties": {
+                "cuts": {
+                  "items": {
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "n": {
+                        "type": "integer"
+                      },
+                      "route": {
+                        "type": "string"
+                      },
+                      "route_index": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "route",
+                      "route_index",
+                      "key",
+                      "n"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "routes": {
+                  "items": {
+                    "properties": {
+                      "ancestors": {
+                        "items": {
+                          "properties": {
+                            "class": {
+                              "anyOf": [
+                                {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                {
+                                  "properties": {
+                                    "clipped": {
+                                      "enum": [
+                                        true
+                                      ]
+                                    },
+                                    "preview": {
+                                      "type": "string"
+                                    },
+                                    "value": {
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "preview",
+                                    "clipped",
+                                    "value"
+                                  ],
+                                  "type": "object"
+                                }
+                              ]
+                            },
+                            "element": {
+                              "type": "integer"
+                            },
+                            "id": {
+                              "anyOf": [
+                                {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                {
+                                  "properties": {
+                                    "clipped": {
+                                      "enum": [
+                                        true
+                                      ]
+                                    },
+                                    "preview": {
+                                      "type": "string"
+                                    },
+                                    "value": {
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "preview",
+                                    "clipped",
+                                    "value"
+                                  ],
+                                  "type": "object"
+                                }
+                              ]
+                            },
+                            "line": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "tag": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "properties": {
+                                    "clipped": {
+                                      "enum": [
+                                        true
+                                      ]
+                                    },
+                                    "preview": {
+                                      "type": "string"
+                                    },
+                                    "value": {
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "preview",
+                                    "clipped",
+                                    "value"
+                                  ],
+                                  "type": "object"
+                                }
+                              ]
+                            },
+                            "text": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "properties": {
+                                    "clipped": {
+                                      "enum": [
+                                        true
+                                      ]
+                                    },
+                                    "preview": {
+                                      "type": "string"
+                                    },
+                                    "value": {
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "preview",
+                                    "clipped",
+                                    "value"
+                                  ],
+                                  "type": "object"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "element",
+                            "tag",
+                            "id",
+                            "class",
+                            "line",
+                            "text"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "check_counts": {
+                        "properties": {
+                          "EMPTY_LINK": {
+                            "type": "integer"
+                          },
+                          "OVERFLOW_X": {
+                            "type": "integer"
+                          },
+                          "TEXT_CONTRAST": {
+                            "type": "integer"
+                          },
+                          "TEXT_OVERLAP": {
+                            "type": "integer"
+                          },
+                          "omitted": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "omitted"
+                        ],
+                        "type": "object"
+                      },
+                      "check_uncertainty": {
+                        "anyOf": [
+                          {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          {
+                            "properties": {
+                              "clipped": {
+                                "enum": [
+                                  true
+                                ]
+                              },
+                              "preview": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "preview",
+                              "clipped",
+                              "value"
+                            ],
+                            "type": "object"
+                          }
+                        ]
+                      },
+                      "children": {
+                        "items": {
+                          "properties": {
+                            "class": {
+                              "anyOf": [
+                                {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                {
+                                  "properties": {
+                                    "clipped": {
+                                      "enum": [
+                                        true
+                                      ]
+                                    },
+                                    "preview": {
+                                      "type": "string"
+                                    },
+                                    "value": {
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "preview",
+                                    "clipped",
+                                    "value"
+                                  ],
+                                  "type": "object"
+                                }
+                              ]
+                            },
+                            "element": {
+                              "type": "integer"
+                            },
+                            "id": {
+                              "anyOf": [
+                                {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                {
+                                  "properties": {
+                                    "clipped": {
+                                      "enum": [
+                                        true
+                                      ]
+                                    },
+                                    "preview": {
+                                      "type": "string"
+                                    },
+                                    "value": {
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "preview",
+                                    "clipped",
+                                    "value"
+                                  ],
+                                  "type": "object"
+                                }
+                              ]
+                            },
+                            "line": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "tag": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "properties": {
+                                    "clipped": {
+                                      "enum": [
+                                        true
+                                      ]
+                                    },
+                                    "preview": {
+                                      "type": "string"
+                                    },
+                                    "value": {
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "preview",
+                                    "clipped",
+                                    "value"
+                                  ],
+                                  "type": "object"
+                                }
+                              ]
+                            },
+                            "text": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "properties": {
+                                    "clipped": {
+                                      "enum": [
+                                        true
+                                      ]
+                                    },
+                                    "preview": {
+                                      "type": "string"
+                                    },
+                                    "value": {
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "preview",
+                                    "clipped",
+                                    "value"
+                                  ],
+                                  "type": "object"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "element",
+                            "tag",
+                            "id",
+                            "class",
+                            "line",
+                            "text"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "failed_checks": {
+                        "items": {
+                          "properties": {
+                            "code": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "properties": {
+                                    "clipped": {
+                                      "enum": [
+                                        true
+                                      ]
+                                    },
+                                    "preview": {
+                                      "type": "string"
+                                    },
+                                    "value": {
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "preview",
+                                    "clipped",
+                                    "value"
+                                  ],
+                                  "type": "object"
+                                }
+                              ]
+                            },
+                            "element": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "next": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "properties": {
+                                    "clipped": {
+                                      "enum": [
+                                        true
+                                      ]
+                                    },
+                                    "preview": {
+                                      "type": "string"
+                                    },
+                                    "value": {
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "preview",
+                                    "clipped",
+                                    "value"
+                                  ],
+                                  "type": "object"
+                                }
+                              ]
+                            },
+                            "width": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "code",
+                            "element",
+                            "width",
+                            "next"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "page": {
+                        "type": "string"
+                      },
+                      "preserve": {
+                        "properties": {
+                          "composition": {
+                            "items": {
+                              "properties": {
+                                "class": {
+                                  "anyOf": [
+                                    {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    {
+                                      "properties": {
+                                        "clipped": {
+                                          "enum": [
+                                            true
+                                          ]
+                                        },
+                                        "preview": {
+                                          "type": "string"
+                                        },
+                                        "value": {
+                                          "type": "integer"
+                                        }
+                                      },
+                                      "required": [
+                                        "preview",
+                                        "clipped",
+                                        "value"
+                                      ],
+                                      "type": "object"
+                                    }
+                                  ]
+                                },
+                                "element": {
+                                  "type": "integer"
+                                },
+                                "id": {
+                                  "anyOf": [
+                                    {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    {
+                                      "properties": {
+                                        "clipped": {
+                                          "enum": [
+                                            true
+                                          ]
+                                        },
+                                        "preview": {
+                                          "type": "string"
+                                        },
+                                        "value": {
+                                          "type": "integer"
+                                        }
+                                      },
+                                      "required": [
+                                        "preview",
+                                        "clipped",
+                                        "value"
+                                      ],
+                                      "type": "object"
+                                    }
+                                  ]
+                                },
+                                "line": {
+                                  "type": [
+                                    "integer",
+                                    "null"
+                                  ]
+                                },
+                                "tag": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "properties": {
+                                        "clipped": {
+                                          "enum": [
+                                            true
+                                          ]
+                                        },
+                                        "preview": {
+                                          "type": "string"
+                                        },
+                                        "value": {
+                                          "type": "integer"
+                                        }
+                                      },
+                                      "required": [
+                                        "preview",
+                                        "clipped",
+                                        "value"
+                                      ],
+                                      "type": "object"
+                                    }
+                                  ]
+                                },
+                                "text": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "properties": {
+                                        "clipped": {
+                                          "enum": [
+                                            true
+                                          ]
+                                        },
+                                        "preview": {
+                                          "type": "string"
+                                        },
+                                        "value": {
+                                          "type": "integer"
+                                        }
+                                      },
+                                      "required": [
+                                        "preview",
+                                        "clipped",
+                                        "value"
+                                      ],
+                                      "type": "object"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "element",
+                                "tag",
+                                "id",
+                                "class",
+                                "line",
+                                "text"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "images": {
+                            "items": {
+                              "properties": {
+                                "alt": {
+                                  "anyOf": [
+                                    {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    {
+                                      "properties": {
+                                        "clipped": {
+                                          "enum": [
+                                            true
+                                          ]
+                                        },
+                                        "preview": {
+                                          "type": "string"
+                                        },
+                                        "value": {
+                                          "type": "integer"
+                                        }
+                                      },
+                                      "required": [
+                                        "preview",
+                                        "clipped",
+                                        "value"
+                                      ],
+                                      "type": "object"
+                                    }
+                                  ]
+                                },
+                                "selected_section": {
+                                  "type": "boolean"
+                                },
+                                "src": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "properties": {
+                                        "clipped": {
+                                          "enum": [
+                                            true
+                                          ]
+                                        },
+                                        "preview": {
+                                          "type": "string"
+                                        },
+                                        "value": {
+                                          "type": "integer"
+                                        }
+                                      },
+                                      "required": [
+                                        "preview",
+                                        "clipped",
+                                        "value"
+                                      ],
+                                      "type": "object"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "src",
+                                "alt",
+                                "selected_section"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "navigation": {
+                            "items": {
+                              "properties": {
+                                "href": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "properties": {
+                                        "clipped": {
+                                          "enum": [
+                                            true
+                                          ]
+                                        },
+                                        "preview": {
+                                          "type": "string"
+                                        },
+                                        "value": {
+                                          "type": "integer"
+                                        }
+                                      },
+                                      "required": [
+                                        "preview",
+                                        "clipped",
+                                        "value"
+                                      ],
+                                      "type": "object"
+                                    }
+                                  ]
+                                },
+                                "text": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "properties": {
+                                        "clipped": {
+                                          "enum": [
+                                            true
+                                          ]
+                                        },
+                                        "preview": {
+                                          "type": "string"
+                                        },
+                                        "value": {
+                                          "type": "integer"
+                                        }
+                                      },
+                                      "required": [
+                                        "preview",
+                                        "clipped",
+                                        "value"
+                                      ],
+                                      "type": "object"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "href",
+                                "text"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "typography": {
+                            "items": {
+                              "properties": {
+                                "family": {
+                                  "anyOf": [
+                                    {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    {
+                                      "properties": {
+                                        "clipped": {
+                                          "enum": [
+                                            true
+                                          ]
+                                        },
+                                        "preview": {
+                                          "type": "string"
+                                        },
+                                        "value": {
+                                          "type": "integer"
+                                        }
+                                      },
+                                      "required": [
+                                        "preview",
+                                        "clipped",
+                                        "value"
+                                      ],
+                                      "type": "object"
+                                    }
+                                  ]
+                                },
+                                "source": {
+                                  "anyOf": [
+                                    {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    {
+                                      "properties": {
+                                        "clipped": {
+                                          "enum": [
+                                            true
+                                          ]
+                                        },
+                                        "preview": {
+                                          "type": "string"
+                                        },
+                                        "value": {
+                                          "type": "integer"
+                                        }
+                                      },
+                                      "required": [
+                                        "preview",
+                                        "clipped",
+                                        "value"
+                                      ],
+                                      "type": "object"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "family",
+                                "source"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          }
+                        },
+                        "required": [
+                          "navigation",
+                          "images",
+                          "composition",
+                          "typography"
+                        ],
+                        "type": "object"
+                      },
+                      "selected": {
+                        "properties": {
+                          "class": {
+                            "anyOf": [
+                              {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              {
+                                "properties": {
+                                  "clipped": {
+                                    "enum": [
+                                      true
+                                    ]
+                                  },
+                                  "preview": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "preview",
+                                  "clipped",
+                                  "value"
+                                ],
+                                "type": "object"
+                              }
+                            ]
+                          },
+                          "element": {
+                            "type": "integer"
+                          },
+                          "id": {
+                            "anyOf": [
+                              {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              {
+                                "properties": {
+                                  "clipped": {
+                                    "enum": [
+                                      true
+                                    ]
+                                  },
+                                  "preview": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "preview",
+                                  "clipped",
+                                  "value"
+                                ],
+                                "type": "object"
+                              }
+                            ]
+                          },
+                          "line": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "tag": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "properties": {
+                                  "clipped": {
+                                    "enum": [
+                                      true
+                                    ]
+                                  },
+                                  "preview": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "preview",
+                                  "clipped",
+                                  "value"
+                                ],
+                                "type": "object"
+                              }
+                            ]
+                          },
+                          "text": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "properties": {
+                                  "clipped": {
+                                    "enum": [
+                                      true
+                                    ]
+                                  },
+                                  "preview": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "preview",
+                                  "clipped",
+                                  "value"
+                                ],
+                                "type": "object"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "element",
+                          "tag",
+                          "id",
+                          "class",
+                          "line",
+                          "text"
+                        ],
+                        "type": "object"
+                      },
+                      "selector": {
+                        "type": "string"
+                      },
+                      "sha256": {
+                        "type": "string"
+                      },
+                      "used": {
+                        "items": {
+                          "properties": {
+                            "property": {
+                              "type": "string"
+                            },
+                            "values": {
+                              "items": {
+                                "properties": {
+                                  "also_at_widths": {
+                                    "items": {
+                                      "type": "integer"
+                                    },
+                                    "type": "array"
+                                  },
+                                  "computed": {
+                                    "anyOf": [
+                                      {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ]
+                                      },
+                                      {
+                                        "properties": {
+                                          "clipped": {
+                                            "enum": [
+                                              true
+                                            ]
+                                          },
+                                          "preview": {
+                                            "type": "string"
+                                          },
+                                          "value": {
+                                            "type": "integer"
+                                          }
+                                        },
+                                        "required": [
+                                          "preview",
+                                          "clipped",
+                                          "value"
+                                        ],
+                                        "type": "object"
+                                      }
+                                    ]
+                                  },
+                                  "owner": {
+                                    "properties": {
+                                      "authored_value": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "properties": {
+                                              "clipped": {
+                                                "enum": [
+                                                  true
+                                                ]
+                                              },
+                                              "preview": {
+                                                "type": "string"
+                                              },
+                                              "value": {
+                                                "type": "integer"
+                                              }
+                                            },
+                                            "required": [
+                                              "preview",
+                                              "clipped",
+                                              "value"
+                                            ],
+                                            "type": "object"
+                                          }
+                                        ]
+                                      },
+                                      "conditions": {
+                                        "anyOf": [
+                                          {
+                                            "items": {
+                                              "type": "string"
+                                            },
+                                            "type": "array"
+                                          },
+                                          {
+                                            "properties": {
+                                              "clipped": {
+                                                "enum": [
+                                                  true
+                                                ]
+                                              },
+                                              "preview": {
+                                                "type": "string"
+                                              },
+                                              "value": {
+                                                "type": "integer"
+                                              }
+                                            },
+                                            "required": [
+                                              "preview",
+                                              "clipped",
+                                              "value"
+                                            ],
+                                            "type": "object"
+                                          }
+                                        ]
+                                      },
+                                      "digest": {
+                                        "type": "string"
+                                      },
+                                      "file": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "properties": {
+                                              "clipped": {
+                                                "enum": [
+                                                  true
+                                                ]
+                                              },
+                                              "preview": {
+                                                "type": "string"
+                                              },
+                                              "value": {
+                                                "type": "integer"
+                                              }
+                                            },
+                                            "required": [
+                                              "preview",
+                                              "clipped",
+                                              "value"
+                                            ],
+                                            "type": "object"
+                                          }
+                                        ]
+                                      },
+                                      "line": {
+                                        "type": "integer"
+                                      },
+                                      "selector": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "properties": {
+                                              "clipped": {
+                                                "enum": [
+                                                  true
+                                                ]
+                                              },
+                                              "preview": {
+                                                "type": "string"
+                                              },
+                                              "value": {
+                                                "type": "integer"
+                                              }
+                                            },
+                                            "required": [
+                                              "preview",
+                                              "clipped",
+                                              "value"
+                                            ],
+                                            "type": "object"
+                                          }
+                                        ]
+                                      },
+                                      "span": {
+                                        "properties": {
+                                          "end": {
+                                            "type": "integer"
+                                          },
+                                          "start": {
+                                            "type": "integer"
+                                          }
+                                        },
+                                        "type": "object"
+                                      },
+                                      "tokens": {
+                                        "anyOf": [
+                                          {
+                                            "items": {
+                                              "type": "object"
+                                            },
+                                            "type": "array"
+                                          },
+                                          {
+                                            "properties": {
+                                              "clipped": {
+                                                "enum": [
+                                                  true
+                                                ]
+                                              },
+                                              "preview": {
+                                                "type": "string"
+                                              },
+                                              "value": {
+                                                "type": "integer"
+                                              }
+                                            },
+                                            "required": [
+                                              "preview",
+                                              "clipped",
+                                              "value"
+                                            ],
+                                            "type": "object"
+                                          }
+                                        ]
+                                      },
+                                      "via_shorthand": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "properties": {
+                                              "clipped": {
+                                                "enum": [
+                                                  true
+                                                ]
+                                              },
+                                              "preview": {
+                                                "type": "string"
+                                              },
+                                              "value": {
+                                                "type": "integer"
+                                              }
+                                            },
+                                            "required": [
+                                              "preview",
+                                              "clipped",
+                                              "value"
+                                            ],
+                                            "type": "object"
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ]
+                                  },
+                                  "source_status": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "properties": {
+                                          "clipped": {
+                                            "enum": [
+                                              true
+                                            ]
+                                          },
+                                          "preview": {
+                                            "type": "string"
+                                          },
+                                          "value": {
+                                            "type": "integer"
+                                          }
+                                        },
+                                        "required": [
+                                          "preview",
+                                          "clipped",
+                                          "value"
+                                        ],
+                                        "type": "object"
+                                      }
+                                    ]
+                                  },
+                                  "uncertainty": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "properties": {
+                                          "clipped": {
+                                            "enum": [
+                                              true
+                                            ]
+                                          },
+                                          "preview": {
+                                            "type": "string"
+                                          },
+                                          "value": {
+                                            "type": "integer"
+                                          }
+                                        },
+                                        "required": [
+                                          "preview",
+                                          "clipped",
+                                          "value"
+                                        ],
+                                        "type": "object"
+                                      }
+                                    ]
+                                  },
+                                  "width": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "width",
+                                  "computed",
+                                  "owner"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            }
+                          },
+                          "required": [
+                            "property",
+                            "values"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "widths": {
+                        "items": {
+                          "properties": {
+                            "box": {
+                              "anyOf": [
+                                {
+                                  "properties": {
+                                    "height": {
+                                      "type": "number"
+                                    },
+                                    "width": {
+                                      "type": "number"
+                                    },
+                                    "x": {
+                                      "type": "number"
+                                    },
+                                    "y": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ]
+                                },
+                                {
+                                  "properties": {
+                                    "clipped": {
+                                      "enum": [
+                                        true
+                                      ]
+                                    },
+                                    "preview": {
+                                      "type": "string"
+                                    },
+                                    "value": {
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "preview",
+                                    "clipped",
+                                    "value"
+                                  ],
+                                  "type": "object"
+                                }
+                              ]
+                            },
+                            "container": {
+                              "anyOf": [
+                                {
+                                  "properties": {
+                                    "box": {
+                                      "properties": {
+                                        "height": {
+                                          "type": "number"
+                                        },
+                                        "width": {
+                                          "type": "number"
+                                        },
+                                        "x": {
+                                          "type": "number"
+                                        },
+                                        "y": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "type": [
+                                        "object",
+                                        "null"
+                                      ]
+                                    },
+                                    "display": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "layout": {
+                                      "type": "string"
+                                    },
+                                    "selector": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ]
+                                },
+                                {
+                                  "properties": {
+                                    "clipped": {
+                                      "enum": [
+                                        true
+                                      ]
+                                    },
+                                    "preview": {
+                                      "type": "string"
+                                    },
+                                    "value": {
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "preview",
+                                    "clipped",
+                                    "value"
+                                  ],
+                                  "type": "object"
+                                }
+                              ]
+                            },
+                            "width": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "width",
+                            "box",
+                            "container"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "page",
+                      "sha256",
+                      "selector",
+                      "selected",
+                      "ancestors",
+                      "children",
+                      "widths",
+                      "used",
+                      "failed_checks",
+                      "check_counts",
+                      "check_uncertainty",
+                      "preserve"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "routes"
+              ],
+              "type": "object"
+            },
+            "skipped_files": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "revision",
+            "request",
+            "site_data",
+            "contact_sheet",
+            "handles",
+            "skipped_files"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Look view source.",
+          "properties": {
+            "revision": {
+              "type": "string"
+            },
+            "site_data": {
+              "properties": {
+                "bytes": {
+                  "type": "integer"
+                },
+                "digest": {
+                  "type": "string"
+                },
+                "file": {
+                  "type": "string"
+                },
+                "next": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "offset": {
+                  "type": "integer"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text",
+                "offset",
+                "bytes",
+                "next",
+                "file",
+                "digest"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "revision",
+            "site_data"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Look view find_css.",
+          "properties": {
+            "revision": {
+              "type": "string"
+            },
+            "site_data": {
+              "properties": {
+                "digest": {
+                  "type": "string"
+                },
+                "file": {
+                  "type": "string"
+                },
+                "next": {
+                  "type": "string"
+                },
+                "returned": {
+                  "type": "integer"
+                },
+                "rows": {
+                  "items": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "type": "array"
+                },
+                "total": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "file",
+                "total",
+                "returned",
+                "rows"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "revision",
+            "site_data"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Look view find_elements.",
+          "properties": {
+            "revision": {
+              "type": "string"
+            },
+            "site_data": {
+              "anyOf": [
+                {
+                  "required": [
+                    "digest",
+                    "columns",
+                    "rows"
+                  ]
+                },
+                {
+                  "required": [
+                    "response"
+                  ]
+                }
+              ],
+              "properties": {
+                "columns": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "digest": {
+                  "description": "The file's digest, for the edit tools.",
+                  "type": "string"
+                },
+                "file": {
+                  "type": "string"
+                },
+                "next": {
+                  "description": "Pass as after for the next page.",
+                  "type": "string"
+                },
+                "response": {
+                  "properties": {
+                    "result": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "result"
+                  ],
+                  "type": "object"
+                },
+                "returned": {
+                  "type": "integer"
+                },
+                "rows": {
+                  "description": "One array per element, in the order of columns.",
+                  "items": {
+                    "items": {
+                      "type": [
+                        "string",
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "type": "array"
+                  },
+                  "type": "array"
+                },
+                "total": {
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "revision",
+            "site_data"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Look view coverage.",
+          "properties": {
+            "revision": {
+              "type": "string"
+            },
+            "site_data": {
+              "properties": {
+                "files": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "next": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "routes": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "total": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "files",
+                "routes",
+                "total",
+                "next"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "revision",
+            "site_data"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Look view value.",
+          "properties": {
+            "revision": {
+              "type": "string"
+            },
+            "site_data": {
+              "properties": {
+                "bytes": {
+                  "type": "integer"
+                },
+                "encoding": {
+                  "enum": [
+                    "text",
+                    "json"
+                  ]
+                },
+                "next": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "offset": {
+                  "type": "integer"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text",
+                "offset",
+                "bytes",
+                "next",
+                "encoding"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "revision",
+            "site_data"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Look view diff.",
+          "properties": {
+            "revision": {
+              "type": "string"
+            },
+            "site_data": {
+              "properties": {
+                "before": {
+                  "type": "string"
+                },
+                "file": {
+                  "type": "string"
+                },
+                "inserted": {
+                  "properties": {
+                    "bytes": {
+                      "type": "integer"
+                    },
+                    "next": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "offset": {
+                      "type": "integer"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "text",
+                    "offset",
+                    "bytes",
+                    "next"
+                  ],
+                  "type": "object"
+                },
+                "removed": {
+                  "properties": {
+                    "bytes": {
+                      "type": "integer"
+                    },
+                    "next": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "offset": {
+                      "type": "integer"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "text",
+                    "offset",
+                    "bytes",
+                    "next"
+                  ],
+                  "type": "object"
+                },
+                "replace": {
+                  "properties": {
+                    "end": {
+                      "type": "integer"
+                    },
+                    "start": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "start",
+                    "end"
+                  ],
+                  "type": "object"
+                },
+                "revision": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "file",
+                "before",
+                "revision",
+                "replace",
+                "removed",
+                "inserted"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "revision",
+            "site_data"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Look view checks.",
+          "properties": {
+            "revision": {
+              "type": "string"
+            },
+            "site_data": {
+              "properties": {
+                "counts": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "findings": {
+                  "items": {
+                    "properties": {
+                      "code": {
+                        "type": "string"
+                      },
+                      "element": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      },
+                      "next": {
+                        "type": "string"
+                      },
+                      "page": {
+                        "type": "string"
+                      },
+                      "severity": {
+                        "type": "string"
+                      },
+                      "width": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "severity",
+                      "page",
+                      "element",
+                      "width",
+                      "next"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "next": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "offset": {
+                  "type": "integer"
+                },
+                "page": {
+                  "type": "string"
+                },
+                "total": {
+                  "type": "integer"
+                },
+                "unknown": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "page",
+                "offset",
+                "total",
+                "next",
+                "findings",
+                "counts",
+                "unknown"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "revision",
+            "site_data"
+          ],
+          "type": "object"
+        }
       ],
       "type": "object"
     }
@@ -459,7 +2624,7 @@
       "readOnlyHint": false,
       "title": "Page new"
     },
-    "description": "Make a new page: a route in the site's own format, or a file with its contents, an .html page or a .css stylesheet. Read pages first; a route can also add a nav link.",
+    "description": "Make a new page: a route in the site's own format, or a file with its contents, an .html page or a .css stylesheet. Use `site_map` to see the existing pages. A route can also add a nav link.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -487,7 +2652,7 @@
           "type": "string"
         },
         "nav": {
-          "description": "A navigation from pages, as file#element; the page gets a link in it in the same change.",
+          "description": "Navigation target as file#element; the page gets a link in it in the same change.",
           "type": "string"
         },
         "operation_id": {
@@ -496,7 +2661,7 @@
           "type": "string"
         },
         "replace": {
-          "description": "With file: the digest of the page these contents replace, from find_elements; one change, one undo.",
+          "description": "With file, pass the current digest of the page to replace. Each replacement is one undoable change.",
           "type": "string"
         },
         "route": {
@@ -669,113 +2834,9 @@
       "destructiveHint": false,
       "openWorldHint": false,
       "readOnlyHint": true,
-      "title": "Find elements"
-    },
-    "description": "List an HTML, JSX, TSX, Astro, Vue, Svelte or Markdown file's elements with their numbers and its digest; call it first. HTML takes kind, select, text, limit, after, and answers total, returned and next.",
-    "inputSchema": {
-      "additionalProperties": false,
-      "properties": {
-        "after": {
-          "description": "HTML only: the next handle of the previous answer, with the same filters.",
-          "type": "string"
-        },
-        "file": {
-          "description": "Path relative to the site root.",
-          "type": "string"
-        },
-        "kind": {
-          "description": "HTML only: keep one kind of element.",
-          "enum": [
-            "heading",
-            "text",
-            "link",
-            "image",
-            "section",
-            "button",
-            "form"
-          ],
-          "type": "string"
-        },
-        "limit": {
-          "description": "HTML only: the most elements to return; default all.",
-          "minimum": 1,
-          "type": "integer"
-        },
-        "select": {
-          "description": "HTML only: keep the elements a CSS selector matches.",
-          "type": "string"
-        },
-        "site": {
-          "description": "Site folder, one of those the server was started with.",
-          "type": "string"
-        },
-        "text": {
-          "description": "HTML only: keep the elements whose text holds this, ignoring case.",
-          "type": "string"
-        }
-      },
-      "required": [
-        "site",
-        "file"
-      ],
-      "type": "object"
-    },
-    "name": "find_elements",
-    "outputSchema": {
-      "anyOf": [
-        {
-          "required": [
-            "digest",
-            "columns",
-            "rows"
-          ]
-        },
-        {
-          "required": [
-            "response"
-          ]
-        }
-      ],
-      "properties": {
-        "columns": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "digest": {
-          "description": "The file's digest, for the edit tools.",
-          "type": "string"
-        },
-        "next": {
-          "description": "Pass as after for the next page.",
-          "type": "string"
-        },
-        "response": {
-          "type": "object"
-        },
-        "rows": {
-          "description": "One array per element, in the order of columns.",
-          "items": {
-            "type": "array"
-          },
-          "type": "array"
-        },
-        "total": {
-          "type": "integer"
-        }
-      },
-      "type": "object"
-    }
-  },
-  {
-    "annotations": {
-      "destructiveHint": false,
-      "openWorldHint": false,
-      "readOnlyHint": true,
       "title": "Inspect"
     },
-    "description": "One element in one call: source line, box and container per width, overflow, the winning rule per property with file and line, its token and reach, and an optional crop. Read find_elements first.",
+    "description": "One element in one call: source line, box and container per width, overflow, the winning rule per property with file and line, its token and reach, and an optional crop. Use the element number from `look` or its element listing.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -785,7 +2846,7 @@
           "type": "boolean"
         },
         "element": {
-          "description": "Element number from find_elements; pass this or select.",
+          "description": "Element number from Look's element listing. Pass this or select.",
           "minimum": 1,
           "type": "integer"
         },
@@ -883,7 +2944,7 @@
       "readOnlyHint": false,
       "title": "Text"
     },
-    "description": "Change the words on a page. For HTML, send select alone, or element with the digest from find_elements; text_node for components and block for Markdown take the digest too.",
+    "description": "Change the words on a page. Take the number and digest from `look` or its element listing. Send element for HTML, text_node for components, or block for Markdown. HTML also accepts select alone.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -892,8 +2953,13 @@
           "minimum": 1,
           "type": "integer"
         },
+        "definition_instances": {
+          "description": "Count observed for the selected source definition on the rendered page.",
+          "minimum": 0,
+          "type": "integer"
+        },
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -903,7 +2969,7 @@
           "type": "boolean"
         },
         "element": {
-          "description": "HTML element number from find_elements. Beside child elements, only the element's own words change.",
+          "description": "HTML element number from Look's element listing. Beside child elements, only the element's own words change.",
           "minimum": 1,
           "type": "integer"
         },
@@ -929,7 +2995,7 @@
           "type": "string"
         },
         "text_node": {
-          "description": "Text node number from find_elements, for JSX, TSX, Astro, Vue and Svelte.",
+          "description": "Number from Look's element listing for a JSX, TSX, Astro, Vue or Svelte text node.",
           "minimum": 1,
           "type": "integer"
         },
@@ -966,6 +3032,18 @@
             "applied",
             "unchanged",
             "not_applied"
+          ]
+        },
+        "definition_edit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "definition_instances": {
+          "type": [
+            "integer",
+            "null"
           ]
         },
         "files": {
@@ -1013,12 +3091,17 @@
       "readOnlyHint": false,
       "title": "Attr"
     },
-    "description": "Change an attribute on a page: any one the element takes (class, src, alt, href, id, lang, rel, aria-*, data-*), in HTML or component files. Read the digest and number with find_elements, then call, or send select.",
+    "description": "Change an attribute on a page: any one the element takes (class, src, alt, href, id, lang, rel, aria-*, data-*), in HTML or component files. Use the digest and number from `look` or its element listing, or send select for HTML.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
+        "definition_instances": {
+          "description": "Count observed for the selected source definition on the rendered page.",
+          "minimum": 0,
+          "type": "integer"
+        },
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -1028,7 +3111,7 @@
           "type": "boolean"
         },
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -1088,6 +3171,18 @@
             "not_applied"
           ]
         },
+        "definition_edit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "definition_instances": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
         "files": {
           "items": {
             "properties": {
@@ -1133,7 +3228,7 @@
       "readOnlyHint": false,
       "title": "Style"
     },
-    "description": "Change how the site looks. Read the digest with find_css or find_elements, then call with exactly one target: selector, element, select, block, rules, changes or edits, and property with to.",
+    "description": "Change how the site looks. Start with look for the applied declaration and its source digest. Use its revision handles for more rules or elements. Pass one target and the property to change.",
     "inputSchema": {
       "$defs": {
         "CssDeclarationLocator": {
@@ -1580,7 +3675,7 @@
       "additionalProperties": false,
       "properties": {
         "block": {
-          "description": "Rule block number from find_css.",
+          "description": "Rule block number from Look's CSS listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -1602,7 +3697,7 @@
           "type": "array"
         },
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -1620,7 +3715,7 @@
           "type": "array"
         },
         "element": {
-          "description": "Element number from find_elements. HTML with new_class adds that class and its rule; components get a class and a rule.",
+          "description": "The selected element number from look or its element listing. HTML with new_class adds that class and its rule; components get a class and a rule.",
           "minimum": 1,
           "type": "integer"
         },
@@ -1658,7 +3753,7 @@
           "type": "string"
         },
         "occurrence": {
-          "description": "With selector: change the declaration with this occurrence number from find_css.",
+          "description": "With selector: the occurrence number from the paged CSS view.",
           "minimum": 1,
           "type": "integer"
         },
@@ -1819,7 +3914,7 @@
       "additionalProperties": false,
       "properties": {
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -1952,7 +4047,7 @@
       "readOnlyHint": false,
       "title": "Insert"
     },
-    "description": "Add a paragraph, link, image or section, or a block of elements with its CSS, to a page. Read the digest and number with find_elements, then call with kind or tree. In an HTML page, send select instead of element and digest.",
+    "description": "Add a paragraph, link, image or section, or a block of elements with its CSS, to a page. Use `look` or its element listing for the digest and number, and pass kind or tree. In an HTML page, send select instead of element and digest.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -1967,7 +4062,7 @@
           "type": "array"
         },
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -1977,7 +4072,7 @@
           "type": "boolean"
         },
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -2011,7 +4106,7 @@
           "type": "string"
         },
         "placement": {
-          "description": "A tree takes all four; a kind takes first_child or last_child.",
+          "description": "Insert beside the anchor or inside the container.",
           "enum": [
             "before",
             "after",
@@ -2114,7 +4209,7 @@
       "readOnlyHint": false,
       "title": "Move"
     },
-    "description": "Move one element before or after another, or inside a container, in the same file. Read the digest and both numbers with find_elements, then call.",
+    "description": "Move one element before or after another, or inside a container, in the same file. Use the element listing in `look` for the digest and both numbers.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -2124,7 +4219,7 @@
           "type": "integer"
         },
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -2134,7 +4229,7 @@
           "type": "boolean"
         },
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -2244,12 +4339,12 @@
       "readOnlyHint": false,
       "title": "Delete"
     },
-    "description": "Remove one element and what it holds from a page. Read the digest and number with find_elements, then call.",
+    "description": "Remove one element and what it holds from a page. Use the digest and number from `look` or its element listing.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -2259,7 +4354,7 @@
           "type": "boolean"
         },
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -2355,7 +4450,7 @@
       "readOnlyHint": true,
       "title": "Tokens"
     },
-    "description": "List every design token with type, value, alias target, base value through its alias chain, value per mode, file, uses and the locators style changes takes. Read it before token_new, token_mode, design or style.",
+    "description": "List every design token with type, value, alias target, base value through its alias chain, value per mode, file, uses and the locators style changes takes. Read it before editing tokens or CSS.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -2586,7 +4681,7 @@
       "readOnlyHint": false,
       "title": "Asset add"
     },
-    "description": "Copy an image into the site's asset folder under a safe name. With file and element, also set it on that element at the digest from info or find_elements. Limit 8 MiB.",
+    "description": "Copy an image into the site's asset folder under a safe name. To set it on a page element, use the file, digest and number from `look` or its element listing. Limit 8 MiB.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -2601,7 +4696,7 @@
           "type": "string"
         },
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -2712,7 +4807,7 @@
       "readOnlyHint": false,
       "title": "Asset crop"
     },
-    "description": "Save a cropped copy of an image beside it: the frame x, y, width and height in its own pixels. Read assets first; plans unless dry_run is false.",
+    "description": "Save a cropped copy of an image beside it: the frame x, y, width and height in the source image's pixels. Plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -2862,7 +4957,7 @@
       "readOnlyHint": false,
       "title": "Asset resize"
     },
-    "description": "Save a resized copy of an image beside it, scaled to width with its proportions kept. Read assets first; plans unless dry_run is false.",
+    "description": "Save a resized copy of an image beside it, scaled to width with its proportions kept. Plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -2997,12 +5092,12 @@
       "readOnlyHint": false,
       "title": "Asset responsive"
     },
-    "description": "Make an image responsive with a srcset of resized copies on one element. Read assets first, and the page digest and element with find_elements; plans unless dry_run is false.",
+    "description": "Make an image responsive with a srcset of resized copies on one element. Use the page digest and number from `look` or its element listing. Plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -3206,6 +5301,20 @@
         },
         "ratio": {
           "description": "type: scale ratio as a number or a name such as perfect fourth.",
+          "type": "string"
+        },
+        "role": {
+          "description": "colour: limit the grade to uses of this role. A shared token can fork.",
+          "enum": [
+            "background",
+            "surface",
+            "text",
+            "muted",
+            "line",
+            "brand",
+            "accent",
+            "status"
+          ],
           "type": "string"
         },
         "saturation": {
@@ -3510,7 +5619,7 @@
           "type": "object"
         },
         "tool": {
-          "description": "A tool name from the list, such as looks.",
+          "description": "A name from this tool's list.",
           "type": "string"
         }
       },

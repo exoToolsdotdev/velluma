@@ -1,44 +1,24 @@
 ---
 name: website-restyle
-description: Changes the look of an existing website with Velluma - a rebrand, new colours or typefaces, tighter spacing, a fresher feel - while keeping its pages, words and links. Use when asked to restyle, rebrand, recolour, change fonts, modernise or polish a site that already has a design.
+description: Changes the look of an existing website with Velluma while keeping its pages, words and links. Use for a rebrand, new colours or faces, spacing changes or a visual polish.
 ---
 
 # Restyle a website
 
-The site and its words are the client's; this job changes how they look. Every change is a guarded, undoable Velluma edit. Site files are written with Velluma's `write` (exact replacements for edits, whole files for new pages), which checks the design system and is one Undo. The stylesheets change only through Velluma's tools (`write`, `grade`, `direction`, `surface`, `composition`, `css_rules`, `font_add`), never through Bash, Write or Edit, so each one is measured and the client can undo it. A find-and-replace over hex values is the restyle any agent would do; this job starts from a direction.
+Work in the site's own files through Velluma so the client can undo the change. Use exact replacements for existing pages and whole files for new pages.
 
-## 1. Read the design
+## Read the subject
 
-Run `grade` with axis show, then `tokens` and `fonts`. Render the home page and one inner page at 390 and 1440 and look at them. Write down the palette, the faces, the scale and the layout signature as they are.
+Call `look` with the person's request and the page and selector of each section in scope. Study the phone and desktop crops. Use the hierarchy, computed values and their source owners to find where the design is made. Follow a revision handle when you need a source range or another rule.
 
-Done when you can name what the restyle keeps and what it changes.
+Keep the site's words, links, anchors and imagery wherever the brief leaves them in place. The packet's preserve targets help you check the site's typography, images, navigation and composition against what you see.
 
-## 2. Bring literals into tokens
+## Compose the change
 
-When colours, fonts or sizes are written as literals, run `grade` with axis adopt (dry_run false). It makes them tokens with no visible change, so the restyle moves every use at once.
+Choose one direction for the affected sections. Use shared tokens where the brief asks shared uses to move together. Adopt literals when the brief calls for a token migration. Make every stylesheet change with Velluma's `style`, `css_rules`, `font_add` or exact `write`. Keep stylesheet changes out of Bash, Write and Edit. Review the whole result together.
 
-Done when `grade` show reports no literals left to adopt, or the remaining ones are deliberate.
+## Judge the result
 
-## 3. Set a direction, then compose
+Use `look` again after the last edit. Check how the direction reads at phone and desktop widths. Use `check` for real overflow, contrast and the links the brief asks to preserve. Verify preserved copy against the original bytes with the source or diff handle.
 
-Run `distance` with mark true on the home page first, so the restyle can be measured against where it started.
-
-Choose the direction before any value: a ground (`direction` ground, seed and tint) re-derives every colour token with its contrast kept, and the same call sets the scale (ratio), density, edge (corner), grouping and tempo. Pick it against the brief and [../website-build/references/generic.md](../website-build/references/generic.md), never the default the site already has. A direction is one save; when it reads wrong, undo and call `direction` again with other values rather than patching tokens.
-
-Then compose the sections: `surface` puts a section on another surface (an inverse band, a raised panel) so the page reads as a sequence of grounds instead of one; `composition` moves the hero and the strongest sections (bleed to the edges, two-tone headline, form split-reverse or stack). Use `font_add` for a face the direction calls for.
-
-Write your own rules as a design, not a patch list: everything a pass adds to one stylesheet goes in one `css_rules` call (up to 256 rules, one Undo). Render, judge the whole, then write the next pass the same way.
-
-Done when `distance` reads the home page far from its mark on tokens, surfaces and layout alike, and the brief's identity is in the tokens.
-
-## 4. Rounds
-
-Render every page at 390 and 1440. Look for what the new identity broke: contrast, a face that sets too wide for its box, spacing that no longer fits, images that clash with the new palette. Fix through Velluma and render again.
-
-Done when every page has been rendered after its last change and you would show each one to the client.
-
-## 5. Keep what was promised
-
-Words, pages, links and anchors stay as they were unless the brief changes them. `check` finds broken links and anchors; fix every error it reports.
-
-Done when `check` reports no errors.
+Finish when the person reviewing the rendered result can see the requested change and the required guards pass.

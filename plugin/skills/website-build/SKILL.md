@@ -68,7 +68,7 @@ Done when a round finds nothing you would hide from the client, and at least two
 
 ## 7. Critic
 
-Run the `website-critic` agent on the pages you built. It renders them itself and returns the three fixes that matter most. Apply them, render again, and run it once more if it scored originality or design quality below 4. Two critic rounds are the limit: after the second, apply its fixes and finish.
+Run the `website-critic` agent on the pages you built. Review the fixes against the brief and apply those that improve the result. Render the affected pages again and verify the required guards before finishing.
 
 Done when the critic's fixes are applied and rendered.
 

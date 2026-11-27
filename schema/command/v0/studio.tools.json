@@ -484,6 +484,19 @@
         "ratio": {
           "type": "string"
         },
+        "role": {
+          "enum": [
+            "background",
+            "surface",
+            "text",
+            "muted",
+            "line",
+            "brand",
+            "accent",
+            "status"
+          ],
+          "type": "string"
+        },
         "saturation": {
           "type": "number"
         },

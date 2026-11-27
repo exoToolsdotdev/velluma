@@ -9,7 +9,7 @@ The site has a design; new and changed content wears it. Every change is a guard
 
 ## 1. Read before writing
 
-Render the pages you will touch at 390 and 1440. Run `tokens` and `fonts`, and `find_elements` on each page you will change: it gives the element ids and digests the edit tools take. For a new page or section, find the closest existing one and note its structure and classes.
+Call `look` on the pages and sections you will touch. Review the crops and hierarchy, then use the source owners and revision handles to locate the edit. For a new section, look at the closest existing one and use its structure and classes.
 
 Done when every change has a target element or a model to follow.
 
@@ -24,7 +24,7 @@ Done when every requested change is made and every page that links to a changed 
 
 ## 3. Look
 
-Render every changed page at 390 and 1440 and look at it: the new content sits in the grid, nothing overflows, the phone order still makes sense.
+Call `look` after the last edit. Check whether the new content fits the grid and the phone order makes sense. Check for real overflow.
 
 Done when every changed page has been rendered after its last change.
 

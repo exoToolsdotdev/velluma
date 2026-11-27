@@ -52,7 +52,7 @@
       "readOnlyHint": true,
       "title": "Site map"
     },
-    "description": "Map an existing site: each page's title, headings and stylesheets, and the file and rule that own each class. Read it before editing a site you did not build.",
+    "description": "Map page titles, headings, linked stylesheets, confirmed class owners and gaps in coverage.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -134,7 +134,7 @@
       "additionalProperties": false,
       "properties": {
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -144,7 +144,7 @@
           "type": "boolean"
         },
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -196,7 +196,7 @@
       "readOnlyHint": false,
       "title": "Page new"
     },
-    "description": "Make a new page: a route in the site's own format, or a file with its contents, an .html page or a .css stylesheet. Read pages first; a route can also add a nav link.",
+    "description": "Make a new page: a route in the site's own format, or a file with its contents, an .html page or a .css stylesheet. Use `site_map` to see the existing pages. A route can also add a nav link.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -224,7 +224,7 @@
           "type": "string"
         },
         "nav": {
-          "description": "A navigation from pages, as file#element; the page gets a link in it in the same change.",
+          "description": "Navigation target as file#element; the page gets a link in it in the same change.",
           "type": "string"
         },
         "operation_id": {
@@ -233,7 +233,7 @@
           "type": "string"
         },
         "replace": {
-          "description": "With file: the digest of the page these contents replace, from find_elements; one change, one undo.",
+          "description": "With file, pass the current digest of the page to replace. Each replacement is one undoable change.",
           "type": "string"
         },
         "route": {
@@ -391,7 +391,7 @@
           "type": "string"
         },
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -401,7 +401,7 @@
           "type": "boolean"
         },
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -445,7 +445,7 @@
       "additionalProperties": false,
       "properties": {
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -455,7 +455,7 @@
           "type": "boolean"
         },
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -499,7 +499,7 @@
       "additionalProperties": false,
       "properties": {
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -509,7 +509,7 @@
           "type": "boolean"
         },
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -563,7 +563,7 @@
       "additionalProperties": false,
       "properties": {
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -573,7 +573,7 @@
           "type": "boolean"
         },
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -618,7 +618,7 @@
       "additionalProperties": false,
       "properties": {
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -628,7 +628,7 @@
           "type": "boolean"
         },
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -676,7 +676,7 @@
       "additionalProperties": false,
       "properties": {
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -686,7 +686,7 @@
           "type": "boolean"
         },
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -1011,7 +1011,7 @@
       "additionalProperties": false,
       "properties": {
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -1149,7 +1149,7 @@
       "readOnlyHint": false,
       "title": "Text"
     },
-    "description": "Change the words on a page. For HTML, send select alone, or element with the digest from find_elements; text_node for components and block for Markdown take the digest too.",
+    "description": "Change the words on a page. Take the number and digest from `look` or its element listing. Send element for HTML, text_node for components, or block for Markdown. HTML also accepts select alone.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -1158,8 +1158,13 @@
           "minimum": 1,
           "type": "integer"
         },
+        "definition_instances": {
+          "description": "Count observed for the selected source definition on the rendered page.",
+          "minimum": 0,
+          "type": "integer"
+        },
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -1169,7 +1174,7 @@
           "type": "boolean"
         },
         "element": {
-          "description": "HTML element number from find_elements. Beside child elements, only the element's own words change.",
+          "description": "HTML element number from Look's element listing. Beside child elements, only the element's own words change.",
           "minimum": 1,
           "type": "integer"
         },
@@ -1195,7 +1200,7 @@
           "type": "string"
         },
         "text_node": {
-          "description": "Text node number from find_elements, for JSX, TSX, Astro, Vue and Svelte.",
+          "description": "Number from Look's element listing for a JSX, TSX, Astro, Vue or Svelte text node.",
           "minimum": 1,
           "type": "integer"
         },
@@ -1225,7 +1230,7 @@
       "additionalProperties": false,
       "properties": {
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -1272,12 +1277,17 @@
       "readOnlyHint": false,
       "title": "Attr"
     },
-    "description": "Change an attribute on a page: any one the element takes (class, src, alt, href, id, lang, rel, aria-*, data-*), in HTML or component files. Read the digest and number with find_elements, then call, or send select.",
+    "description": "Change an attribute on a page: any one the element takes (class, src, alt, href, id, lang, rel, aria-*, data-*), in HTML or component files. Use the digest and number from `look` or its element listing, or send select for HTML.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
+        "definition_instances": {
+          "description": "Count observed for the selected source definition on the rendered page.",
+          "minimum": 0,
+          "type": "integer"
+        },
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -1287,7 +1297,7 @@
           "type": "boolean"
         },
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -1333,7 +1343,7 @@
       "readOnlyHint": false,
       "title": "Insert"
     },
-    "description": "Add a paragraph, link, image or section, or a block of elements with its CSS, to a page. Read the digest and number with find_elements, then call with kind or tree. In an HTML page, send select instead of element and digest.",
+    "description": "Add a paragraph, link, image or section, or a block of elements with its CSS, to a page. Use `look` or its element listing for the digest and number, and pass kind or tree. In an HTML page, send select instead of element and digest.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -1348,7 +1358,7 @@
           "type": "array"
         },
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -1358,7 +1368,7 @@
           "type": "boolean"
         },
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -1392,7 +1402,7 @@
           "type": "string"
         },
         "placement": {
-          "description": "A tree takes all four; a kind takes first_child or last_child.",
+          "description": "Insert beside the anchor or inside the container.",
           "enum": [
             "before",
             "after",
@@ -1436,12 +1446,12 @@
       "readOnlyHint": false,
       "title": "Duplicate"
     },
-    "description": "Copy one element of a JSX, TSX, Astro, Vue or Svelte file next to itself. Read the digest and number with find_elements, then call.",
+    "description": "Copy one element of a JSX, TSX, Astro, Vue or Svelte file next to itself. Use the digest and number from `look` or its element listing.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -1451,7 +1461,7 @@
           "type": "boolean"
         },
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -1486,12 +1496,12 @@
       "readOnlyHint": false,
       "title": "Delete"
     },
-    "description": "Remove one element and what it holds from a page. Read the digest and number with find_elements, then call.",
+    "description": "Remove one element and what it holds from a page. Use the digest and number from `look` or its element listing.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -1501,7 +1511,7 @@
           "type": "boolean"
         },
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -1538,7 +1548,7 @@
       "readOnlyHint": false,
       "title": "Move"
     },
-    "description": "Move one element before or after another, or inside a container, in the same file. Read the digest and both numbers with find_elements, then call.",
+    "description": "Move one element before or after another, or inside a container, in the same file. Use the element listing in `look` for the digest and both numbers.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -1548,7 +1558,7 @@
           "type": "integer"
         },
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -1558,7 +1568,7 @@
           "type": "boolean"
         },
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -1609,12 +1619,12 @@
       "readOnlyHint": false,
       "title": "Group"
     },
-    "description": "Wrap adjacent sibling elements of one file in a container. Read the digest and numbers with find_elements, then call with the numbers in elements and a tag.",
+    "description": "Wrap adjacent sibling elements of one file in a container. Use the element listing in `look` for the digest and numbers, and pass the numbers in elements with a tag.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -1679,12 +1689,12 @@
       "readOnlyHint": false,
       "title": "Ungroup"
     },
-    "description": "Remove a container and keep what is inside it. Read the digest and number with find_elements, then call; a container with attributes other than class or title is refused.",
+    "description": "Remove a container and keep what is inside it. Use the digest and number from `look` or its element listing. The container may have only class and title attributes.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -1694,7 +1704,7 @@
           "type": "boolean"
         },
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -1729,7 +1739,7 @@
       "readOnlyHint": false,
       "title": "Batch"
     },
-    "description": "Duplicate, delete or move several component elements, across files, as one change with one Undo. Read each digest and number with find_elements; plans unless dry_run is false.",
+    "description": "Duplicate, delete or move several component elements, across files, as one change with one Undo. Use the element listing in `look` for each digest and number. Plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -1828,7 +1838,7 @@
       "readOnlyHint": false,
       "title": "Style"
     },
-    "description": "Change how the site looks. Read the digest with find_css or find_elements, then call with exactly one target: selector, element, select, block, rules, changes or edits, and property with to.",
+    "description": "Change how the site looks. Start with look for the applied declaration and its source digest. Use its revision handles for more rules or elements. Pass one target and the property to change.",
     "inputSchema": {
       "$defs": {
         "CssDeclarationLocator": {
@@ -2275,7 +2285,7 @@
       "additionalProperties": false,
       "properties": {
         "block": {
-          "description": "Rule block number from find_css.",
+          "description": "Rule block number from Look's CSS listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -2297,7 +2307,7 @@
           "type": "array"
         },
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -2315,7 +2325,7 @@
           "type": "array"
         },
         "element": {
-          "description": "Element number from find_elements. HTML with new_class adds that class and its rule; components get a class and a rule.",
+          "description": "The selected element number from look or its element listing. HTML with new_class adds that class and its rule; components get a class and a rule.",
           "minimum": 1,
           "type": "integer"
         },
@@ -2353,7 +2363,7 @@
           "type": "string"
         },
         "occurrence": {
-          "description": "With selector: change the declaration with this occurrence number from find_css.",
+          "description": "With selector: the occurrence number from the paged CSS view.",
           "minimum": 1,
           "type": "integer"
         },
@@ -2455,7 +2465,7 @@
       "additionalProperties": false,
       "properties": {
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -2557,7 +2567,7 @@
           "type": "string"
         },
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -2567,7 +2577,7 @@
           "type": "boolean"
         },
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -2667,7 +2677,7 @@
           "type": "string"
         },
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -2677,7 +2687,7 @@
           "type": "boolean"
         },
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -2754,7 +2764,7 @@
       "additionalProperties": false,
       "properties": {
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -2842,7 +2852,7 @@
       "readOnlyHint": true,
       "title": "Tokens"
     },
-    "description": "List every design token with type, value, alias target, base value through its alias chain, value per mode, file, uses and the locators style changes takes. Read it before token_new, token_mode, design or style.",
+    "description": "List every design token with type, value, alias target, base value through its alias chain, value per mode, file, uses and the locators style changes takes. Read it before editing tokens or CSS.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -3185,6 +3195,20 @@
         },
         "ratio": {
           "description": "type: scale ratio as a number or a name such as perfect fourth.",
+          "type": "string"
+        },
+        "role": {
+          "description": "colour: limit the grade to uses of this role. A shared token can fork.",
+          "enum": [
+            "background",
+            "surface",
+            "text",
+            "muted",
+            "line",
+            "brand",
+            "accent",
+            "status"
+          ],
           "type": "string"
         },
         "saturation": {
@@ -4031,13 +4055,38 @@
                 "minimum": 2,
                 "type": "integer"
               },
+              "direction": {
+                "description": "Direction in each iteration. Default normal.",
+                "enum": [
+                  "normal",
+                  "reverse",
+                  "alternate",
+                  "alternate-reverse"
+                ],
+                "type": "string"
+              },
               "duration": {
                 "description": "Milliseconds, 1 to 60000; default 600.",
                 "type": "integer"
               },
               "easing": {
-                "description": "linear, ease, ease-in, ease-out, ease-in-out, cubic-bezier(x1, y1, x2, y2) or steps(n); default ease.",
+                "description": "CSS easing keyword, linear(), cubic-bezier() or steps() with at most 2147483647 steps. Default ease.",
                 "type": "string"
+              },
+              "fill": {
+                "description": "Effect outside the active interval. Default both.",
+                "enum": [
+                  "none",
+                  "forwards",
+                  "backwards",
+                  "both"
+                ],
+                "type": "string"
+              },
+              "iterations": {
+                "description": "Finite non-negative count. Can be fractional. Default 1.",
+                "minimum": 0,
+                "type": "number"
               },
               "keyframes": {
                 "items": {
@@ -4066,7 +4115,7 @@
                 "type": "string"
               },
               "start": {
-                "description": "Milliseconds, 0 to 60000; default 0.",
+                "description": "Milliseconds, -60000 to 60000. Default 0.",
                 "type": "integer"
               },
               "trigger": {
@@ -4153,13 +4202,38 @@
                 "minimum": 2,
                 "type": "integer"
               },
+              "direction": {
+                "description": "Direction in each iteration. Default normal.",
+                "enum": [
+                  "normal",
+                  "reverse",
+                  "alternate",
+                  "alternate-reverse"
+                ],
+                "type": "string"
+              },
               "duration": {
                 "description": "Milliseconds, 1 to 60000; default 600.",
                 "type": "integer"
               },
               "easing": {
-                "description": "linear, ease, ease-in, ease-out, ease-in-out, cubic-bezier(x1, y1, x2, y2) or steps(n); default ease.",
+                "description": "CSS easing keyword, linear(), cubic-bezier() or steps() with at most 2147483647 steps. Default ease.",
                 "type": "string"
+              },
+              "fill": {
+                "description": "Effect outside the active interval. Default both.",
+                "enum": [
+                  "none",
+                  "forwards",
+                  "backwards",
+                  "both"
+                ],
+                "type": "string"
+              },
+              "iterations": {
+                "description": "Finite non-negative count. Can be fractional. Default 1.",
+                "minimum": 0,
+                "type": "number"
               },
               "keyframes": {
                 "items": {
@@ -4188,7 +4262,7 @@
                 "type": "string"
               },
               "start": {
-                "description": "Milliseconds, 0 to 60000; default 0.",
+                "description": "Milliseconds, -60000 to 60000. Default 0.",
                 "type": "integer"
               },
               "trigger": {
@@ -4561,7 +4635,7 @@
           "type": "string"
         },
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -4580,7 +4654,7 @@
           "type": "string"
         },
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -4646,7 +4720,7 @@
           "type": "string"
         },
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -4671,7 +4745,7 @@
           "type": "string"
         },
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -4717,7 +4791,7 @@
       "additionalProperties": false,
       "properties": {
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -4727,7 +4801,7 @@
           "type": "boolean"
         },
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -4793,7 +4867,7 @@
       "additionalProperties": false,
       "properties": {
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -4803,7 +4877,7 @@
           "type": "boolean"
         },
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -4855,7 +4929,7 @@
       "additionalProperties": false,
       "properties": {
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -4922,7 +4996,7 @@
           "type": "string"
         },
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -4941,7 +5015,7 @@
           "type": "string"
         },
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -5089,7 +5163,7 @@
       "additionalProperties": false,
       "properties": {
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -5161,7 +5235,7 @@
           "type": "object"
         },
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -5228,7 +5302,7 @@
       "additionalProperties": false,
       "properties": {
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -5238,7 +5312,7 @@
           "type": "boolean"
         },
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -5428,7 +5502,7 @@
           "type": "boolean"
         },
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -5494,7 +5568,7 @@
           "type": "boolean"
         },
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -5585,7 +5659,7 @@
           "type": "boolean"
         },
         "element": {
-          "description": "Element number from find_elements.",
+          "description": "Element number from Look's element listing.",
           "minimum": 1,
           "type": "integer"
         },
@@ -5917,7 +5991,7 @@
       "readOnlyHint": false,
       "title": "Asset add"
     },
-    "description": "Copy an image into the site's asset folder under a safe name. With file and element, also set it on that element at the digest from info or find_elements. Limit 8 MiB.",
+    "description": "Copy an image into the site's asset folder under a safe name. To set it on a page element, use the file, digest and number from `look` or its element listing. Limit 8 MiB.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -5932,7 +6006,7 @@
           "type": "string"
         },
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -6076,7 +6150,7 @@
       "readOnlyHint": false,
       "title": "Asset crop"
     },
-    "description": "Save a cropped copy of an image beside it: the frame x, y, width and height in its own pixels. Read assets first; plans unless dry_run is false.",
+    "description": "Save a cropped copy of an image beside it: the frame x, y, width and height in the source image's pixels. Plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -6164,7 +6238,7 @@
       "readOnlyHint": false,
       "title": "Asset resize"
     },
-    "description": "Save a resized copy of an image beside it, scaled to width with its proportions kept. Read assets first; plans unless dry_run is false.",
+    "description": "Save a resized copy of an image beside it, scaled to width with its proportions kept. Plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -6237,12 +6311,12 @@
       "readOnlyHint": false,
       "title": "Asset responsive"
     },
-    "description": "Make an image responsive with a srcset of resized copies on one element. Read assets first, and the page digest and element with find_elements; plans unless dry_run is false.",
+    "description": "Make an image responsive with a srcset of resized copies on one element. Use the page digest and number from `look` or its element listing. Plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
         "digest": {
-          "description": "File digest from the find tool.",
+          "description": "Digest of the source file being edited.",
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
         },
@@ -6948,7 +7022,7 @@
       "readOnlyHint": true,
       "title": "Inspect"
     },
-    "description": "One element in one call: source line, box and container per width, overflow, the winning rule per property with file and line, its token and reach, and an optional crop. Read find_elements first.",
+    "description": "One element in one call: source line, box and container per width, overflow, the winning rule per property with file and line, its token and reach, and an optional crop. Use the element number from `look` or its element listing.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -6958,7 +7032,7 @@
           "type": "boolean"
         },
         "element": {
-          "description": "Element number from find_elements; pass this or select.",
+          "description": "Element number from Look's element listing. Pass this or select.",
           "minimum": 1,
           "type": "integer"
         },
@@ -7017,6 +7091,103 @@
       "type": "object"
     },
     "name": "inspect"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Look"
+    },
+    "description": "See the subject in phone and desktop crops. Read hierarchy, style owners, failed checks and preserve targets in site_data. Edit with the selected element and its page sha256. Page through evidence with the revision.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "description": "Listing filters such as limit and after, or removed_offset and inserted_offset for diff.",
+          "type": "object"
+        },
+        "compare_to": {
+          "description": "An earlier Look handle on this site, for diff.",
+          "type": "string"
+        },
+        "file": {
+          "description": "The site-relative source file for a drill-down.",
+          "type": "string"
+        },
+        "offset": {
+          "description": "The next byte, file or finding offset in source, value, coverage, diff or checks.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "properties": {
+          "description": "Optional CSS properties to inspect.",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 12,
+          "minItems": 1,
+          "type": "array"
+        },
+        "request": {
+          "description": "The person's request, separate from page content. Up to 2048 UTF-8 bytes.",
+          "type": "string"
+        },
+        "revision": {
+          "description": "A previous Look revision handle, for drill-down.",
+          "type": "string"
+        },
+        "routes": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "page": {
+                "description": "A site-relative HTML page.",
+                "type": "string"
+              },
+              "select": {
+                "description": "CSS selector of one visible element or section.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "page",
+              "select"
+            ],
+            "type": "object"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "type": "array"
+        },
+        "site": {
+          "description": "Site folder, one of those the server was started with.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Number from a clipped field. Pass with view value and the same revision.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "view": {
+          "enum": [
+            "source",
+            "find_css",
+            "find_elements",
+            "coverage",
+            "value",
+            "diff",
+            "checks"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "site"
+      ],
+      "type": "object"
+    },
+    "name": "look"
   },
   {
     "annotations": {
