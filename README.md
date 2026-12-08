@@ -2,12 +2,10 @@
 
 Velluma edits a website's own files in a native window. An agent can drive the same guarded, undoable commands through MCP or the CLI.
 
-This repository is the public part of Velluma, a paid and supported product: the agent plugins, the command schema,
-the reference and examples. It is exported from the private source with each release and never edited directly.
+This repository is the public part of Velluma: the agent plugins, the command schema, the reference and examples. It
+is exported from the private source with each release and never edited directly.
 
 ## What this repository holds
-
-Everything here is MIT licensed.
 
 - `plugin/` and `plugin-studio/`: the agent plugins for Claude Code and Codex.
 - `schema/command/v0/`: the command schema, generated from the app's code.
@@ -15,9 +13,11 @@ Everything here is MIT licensed.
 - `examples/`: small sites to open in Velluma.
 - The motion runtime, later.
 
-The app itself is a paid product with a 7-day trial and passes of 6 months, 12 months or forever. It runs on Linux today; Windows arrives as a free update for every pass. Details are at https://velluma.exotools.dev. The app's source is closed.
+Velluma is free during the Linux x86_64 beta, with no key or sign-up. The desktop app is closed source; the plugins,
+schema, reference and examples in this repository are MIT licensed. Windows comes later. Details are at
+https://velluma.exotools.dev.
 
-## Install the trial
+## Install the Linux beta
 
 ```sh
 curl -fsSL https://exotools.dev/velluma/install.sh | sh
@@ -53,8 +53,7 @@ codex mcp add velluma -- velluma mcp --tools agent .
 
 ## Support development
 
-Velluma is built and maintained by one developer. A pass from https://velluma.exotools.dev funds the work, and so do
-tips:
+Velluma is built and maintained by one developer. Tips fund the work:
 
 - Ko-fi: https://ko-fi.com/exotoolsdotdev
 

@@ -6,7 +6,7 @@
       "readOnlyHint": false,
       "title": "Brief"
     },
-    "description": "The site's brief: name, purpose, audience, voice, one-sentence direction, the person's constraints, decisions and exceptions. Read it first; write the direction before the design system.",
+    "description": "The site's brief: name, purpose, audience, register, voice, one-sentence direction, the person's constraints, decisions and exceptions. Read it first; write the register and the direction before the design system.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -21,6 +21,32 @@
             ]
           },
           "description": "Entries to add by list: constraints, decisions, exceptions; a text or a list of texts.",
+          "type": "object"
+        },
+        "carries": {
+          "additionalProperties": false,
+          "description": "Which part of the direction a section carries. Every section of a built page needs one, its header and footer none; at most 80 entries.",
+          "properties": {
+            "page": {
+              "description": "The page file, such as index.html.",
+              "type": "string"
+            },
+            "part": {
+              "description": "The part of the direction the section carries, 160 characters; null or empty clears the entry.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "section": {
+              "description": "The section's label as the stop check names it; label#N, the Nth in source order, when two sections share a label.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "page",
+            "section"
+          ],
           "type": "object"
         },
         "drop": {
@@ -47,7 +73,7 @@
               "null"
             ]
           },
-          "description": "Fields to write: name, purpose, audience, voice, direction; null clears one.",
+          "description": "Fields to write: name, purpose, audience, register, voice, direction; null clears one, each keeps 400 characters. register: 8+ words on the subject's own world, the sites its audience trusts, what they share and the genre's template to beat. direction: one sentence of 5+ words drawn from it.",
           "type": "object"
         },
         "site": {
@@ -55,7 +81,7 @@
           "type": "string"
         },
         "source": {
-          "description": "person only for words the person said; agent when omitted.",
+          "description": "Only the window sets person; agents send agent, or leave it out.",
           "enum": [
             "agent",
             "person"
@@ -77,6 +103,113 @@
       },
       "required": [
         "text"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Directions"
+    },
+    "description": "Before a new site's pages, render three candidate first screens: one image each, 1440 beside 390, site images copied in, nothing written to the site. Pick one and save it with brief set direction.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "candidates": {
+          "description": "Three directions that differ in palette, type and layout.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "css": {
+                "description": "The candidate's whole stylesheet, 48 KB: its tokens, faces by family name and layout.",
+                "type": "string"
+              },
+              "faces": {
+                "description": "Bundled families the stylesheet sets in, by name, as fonts lists them.",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 3,
+                "type": "array"
+              },
+              "html": {
+                "description": "The first screen's body markup, 24 KB; site images by their path in the site.",
+                "type": "string"
+              },
+              "idea": {
+                "description": "The direction in one sentence: the idea and how it looks.",
+                "type": "string"
+              },
+              "name": {
+                "description": "A short name for the direction, 60 characters.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "idea",
+              "html",
+              "css"
+            ],
+            "type": "object"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "site": {
+          "description": "Site folder, one of those the server was started with.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "site",
+        "candidates"
+      ],
+      "type": "object"
+    },
+    "name": "directions",
+    "outputSchema": {
+      "properties": {
+        "candidates": {
+          "items": {
+            "properties": {
+              "idea": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "left_out": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "label",
+              "name",
+              "idea",
+              "left_out"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "next": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "candidates",
+        "next"
       ],
       "type": "object"
     }
@@ -137,6 +270,40 @@
     "name": "site_map",
     "outputSchema": {
       "properties": {
+        "own_stylesheets": {
+          "items": {
+            "properties": {
+              "complete": {
+                "type": "boolean"
+              },
+              "digest": {
+                "type": "string"
+              },
+              "file": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "stylesheet",
+                  "style_blocks"
+                ],
+                "type": "string"
+              },
+              "rules": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "file",
+              "kind",
+              "digest",
+              "rules",
+              "complete"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
         "pages": {
           "items": {
             "properties": {
@@ -281,7 +448,7 @@
           "type": "array"
         },
         "request": {
-          "description": "The person's request, separate from page content. Up to 2048 UTF-8 bytes.",
+          "description": "Required for a new packet, not for a drill-down with `revision`: the person's request, separate from page content. Up to 2048 UTF-8 bytes.",
           "type": "string"
         },
         "revision": {
@@ -289,6 +456,7 @@
           "type": "string"
         },
         "routes": {
+          "description": "Required for a new packet, not for a drill-down with `revision`: one to three pages with the element to see on each.",
           "items": {
             "additionalProperties": false,
             "properties": {
@@ -2431,7 +2599,7 @@
           "type": "integer"
         },
         "widths": {
-          "description": "Widths to render each page at in this call; 390 and 1440 when left out with pages. At most 6 page-width pairs.",
+          "description": "Widths to render each page at in this call; 390, 768 and 1440 when left out with pages. At most 6 page-width pairs.",
           "items": {
             "maximum": 3840,
             "minimum": 320,
@@ -2622,6 +2790,135 @@
       "destructiveHint": false,
       "openWorldHint": false,
       "readOnlyHint": false,
+      "title": "Autofix"
+    },
+    "description": "Fix a page's measured findings as CSS: plan TEXT_CONTRAST, TAP_TARGET and OVERFLOW_X from `check`, write them as one plan and one Undo, then re-check the same widths. Omitted or true dry_run plans, like style_element; false writes.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "codes": {
+          "description": "Only these codes, such as [\"TAP_TARGET\"]; every code a rule exists for when left out.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dry_run": {
+          "default": true,
+          "description": "Omitted or true plans without saving. False applies the change.",
+          "type": "boolean"
+        },
+        "operation_id": {
+          "description": "Retry id: 32 lower-case hex digits. Repeat it to retry after a lost reply.",
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$",
+          "type": "string"
+        },
+        "page": {
+          "description": "The page's path inside the site; index.html when left out.",
+          "type": "string"
+        },
+        "site": {
+          "description": "Site folder, one of those the server was started with.",
+          "type": "string"
+        },
+        "widths": {
+          "description": "Viewport widths in CSS pixels; 390, 768 and 1280 when left out.",
+          "items": {
+            "maximum": 3840,
+            "minimum": 320,
+            "type": "integer"
+          },
+          "maxItems": 6,
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "site"
+      ],
+      "type": "object"
+    },
+    "name": "autofix",
+    "outputSchema": {
+      "properties": {
+        "all_or_nothing": {
+          "type": "boolean"
+        },
+        "applied": {
+          "type": "boolean"
+        },
+        "dry_run": {
+          "type": "boolean"
+        },
+        "fixes": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "measured": {
+          "type": "boolean"
+        },
+        "not_fixed": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "not_verified": {
+          "type": "object"
+        },
+        "not_working": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "page": {
+          "type": "string"
+        },
+        "receipt": {
+          "type": "string"
+        },
+        "still_failing": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "taken_back": {
+          "type": "boolean"
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "widths": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "ok",
+        "applied",
+        "fixes",
+        "not_fixed",
+        "still_failing",
+        "not_working",
+        "verified"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false,
       "title": "Page new"
     },
     "description": "Make a new page: a route in the site's own format, or a file with its contents, an .html page or a .css stylesheet. Use `site_map` to see the existing pages. A route can also add a nav link.",
@@ -2796,6 +3093,8 @@
             ],
             "type": "object"
           },
+          "maxItems": 64,
+          "minItems": 1,
           "type": "array"
         },
         "look": {
@@ -3512,6 +3811,36 @@
               "additionalProperties": false,
               "properties": {
                 "edit": {
+                  "const": "remove_import"
+                },
+                "locator": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/CssRuleLocator"
+                    }
+                  ],
+                  "description": "The guarded standalone stylesheet."
+                },
+                "url": {
+                  "allOf": [
+                    {
+                      "type": "string"
+                    }
+                  ],
+                  "description": "The URL exactly as the import names it, without quotes or `url()`."
+                }
+              },
+              "required": [
+                "edit",
+                "locator",
+                "url"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "edit": {
                   "const": "remove_font_face"
                 },
                 "expected_text": {
@@ -4045,9 +4374,98 @@
       "destructiveHint": false,
       "openWorldHint": false,
       "readOnlyHint": false,
+      "title": "Apply"
+    },
+    "description": "Many edits in one call and one Undo. Ops run in order, each seeing the ones before; an insert's `as` names its root as $name for a later `target`. One refusal writes nothing and names the op. Plans unless dry_run is false.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "dry_run": {
+          "default": true,
+          "description": "Omitted or true plans without saving. False applies the change.",
+          "type": "boolean"
+        },
+        "operation_id": {
+          "description": "Retry id: 32 lower-case hex digits. Repeat it to retry after a lost reply.",
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$",
+          "type": "string"
+        },
+        "ops": {
+          "description": "Each item is the arguments of one tool plus op: text, attr, insert, move, delete or css_rules. insert takes as: \"$name\"; any op takes target: \"$name\" for that element. move takes before, after, first_child or last_child with a selector or $name.",
+          "items": {
+            "properties": {
+              "as": {
+                "pattern": "^\\$[A-Za-z0-9_]+$",
+                "type": "string"
+              },
+              "op": {
+                "enum": [
+                  "text",
+                  "attr",
+                  "insert",
+                  "move",
+                  "delete",
+                  "css_rules"
+                ],
+                "type": "string"
+              },
+              "target": {
+                "pattern": "^\\$[A-Za-z0-9_]+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "op"
+            ],
+            "type": "object"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "type": "array"
+        },
+        "site": {
+          "description": "Site folder, one of those the server was started with.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "site",
+        "ops"
+      ],
+      "type": "object"
+    },
+    "name": "apply",
+    "outputSchema": {
+      "properties": {
+        "applied": {
+          "type": "boolean"
+        },
+        "dry_run": {
+          "type": "boolean"
+        },
+        "files": {
+          "type": "array"
+        },
+        "ops": {
+          "type": "array"
+        }
+      },
+      "required": [
+        "applied",
+        "ops",
+        "files"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false,
       "title": "Insert"
     },
-    "description": "Add a paragraph, link, image or section, or a block of elements with its CSS, to a page. Use `look` or its element listing for the digest and number, and pass kind or tree. In an HTML page, send select instead of element and digest.",
+    "description": "Add a paragraph, link, image, section or heading (level 1-6), or a tree of elements with its CSS, to a page. Digest and number come from `look`; pass kind or tree. In HTML, select can replace element and digest.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -4088,9 +4506,16 @@
             "paragraph",
             "link",
             "image",
-            "section"
+            "section",
+            "heading"
           ],
           "type": "string"
+        },
+        "level": {
+          "description": "Heading level for kind heading; default 2.",
+          "maximum": 6,
+          "minimum": 1,
+          "type": "integer"
         },
         "on_conflict": {
           "description": "When a css class is already styled another way: keep the site's class, or rename the new one.",
@@ -4578,7 +5003,7 @@
           "type": "string"
         },
         "file": {
-          "description": "Root-relative .woff2, .woff, .ttf or .otf file, for source local.",
+          "description": "For source local. An absolute path imports a .woff2, .woff, .ttf or .otf file of at most 16 MB into fonts/<family>/; a relative path names a file already in the site.",
           "type": "string"
         },
         "site": {
@@ -5274,6 +5699,10 @@
           "minimum": 0,
           "type": "number"
         },
+        "from": {
+          "description": "colour: the colour to replace, when the brand colour is not found by name.",
+          "type": "string"
+        },
         "grouping": {
           "description": "space: how much faster large gaps grow than small ones; 1 keeps them together.",
           "maximum": 2,
@@ -5531,6 +5960,106 @@
     "annotations": {
       "destructiveHint": false,
       "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Redo"
+    },
+    "description": "Bring back an undone change by the receipt id of its undo, or the newest with last: true; give exactly one. Refuses when the file changed since.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "dry_run": {
+          "default": false,
+          "description": "Name the change without writing. Omitted or false applies the redo. True shows the change without writing.",
+          "type": "boolean"
+        },
+        "last": {
+          "description": "The newest candidate.",
+          "type": "boolean"
+        },
+        "operation_id": {
+          "description": "Retry id: 32 lower-case hex digits. Repeat it to retry after a lost reply.",
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$",
+          "type": "string"
+        },
+        "receipt_id": {
+          "description": "Receipt to take back, from history.",
+          "type": "string"
+        },
+        "site": {
+          "description": "Site folder, one of those the server was started with.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "site"
+      ],
+      "type": "object"
+    },
+    "name": "redo",
+    "outputSchema": {
+      "anyOf": [
+        {
+          "required": [
+            "receipt_id",
+            "files"
+          ]
+        },
+        {
+          "required": [
+            "response"
+          ]
+        }
+      ],
+      "properties": {
+        "commit_status": {
+          "enum": [
+            "applied",
+            "unchanged",
+            "not_applied"
+          ]
+        },
+        "files": {
+          "items": {
+            "properties": {
+              "digest": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "path": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "receipt_id": {
+          "type": "string"
+        },
+        "response": {
+          "properties": {
+            "plan_id": {
+              "type": "string"
+            },
+            "result": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "result"
+          ],
+          "type": "object"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false,
       "readOnlyHint": true,
       "title": "History"
     },
@@ -5584,6 +6113,10 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "undoable": {
+                    "description": "False when a file the change touched was edited or deleted outside Velluma since; undo refuses it.",
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -5599,6 +6132,58 @@
       },
       "required": [
         "response"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Logs"
+    },
+    "description": "Read Velluma's own log, the rows `velluma logs` prints, newest last. Use it when a refusal says a window or a write stopped without saying why: level \"error\" first. At most 200 rows and 16000 bytes; read-only; one log for every site.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "description": "The lowest severity to read; debug when left out.",
+          "enum": [
+            "debug",
+            "info",
+            "warn",
+            "error"
+          ],
+          "type": "string"
+        },
+        "lines": {
+          "description": "How many of the newest matching rows; 50 when left out.",
+          "maximum": 200,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "since": {
+          "description": "Only rows after this: a span such as 30m, 2h or 1d, or a UTC time such as 2026-12-05T09:30:00Z.",
+          "type": "string"
+        },
+        "site": {
+          "description": "Accepted and ignored: the log is shared by every site.",
+          "type": "string"
+        }
+      },
+      "required": [],
+      "type": "object"
+    },
+    "name": "logs",
+    "outputSchema": {
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
       ],
       "type": "object"
     }

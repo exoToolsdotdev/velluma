@@ -1,6 +1,6 @@
 # Security
 
-This repository is the public part of Velluma, a paid product supported by one developer.
+This repository is the public part of Velluma, a product built and supported by one developer.
 
 Report a vulnerability privately: use "Report a vulnerability" under this repository's Security tab, or email
 support@exotools.dev with "Security" in the subject. Please do not open a public issue for it.

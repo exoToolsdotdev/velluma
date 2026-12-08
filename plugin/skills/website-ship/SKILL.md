@@ -19,7 +19,7 @@ Done when no image is larger than twice its displayed width.
 
 ## 3. Check
 
-Run `check` and fix every error. Render every page at 390 and 1440 one last time and look at each.
+Run `check` and fix every error. Render every page at 390, 768 and 1440 one last time and look at each.
 
 Done when `check` reports no errors and every page has been rendered after its last change.
 

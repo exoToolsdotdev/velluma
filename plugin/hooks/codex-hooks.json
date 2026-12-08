@@ -11,7 +11,7 @@
       { "matcher": ".*", "hooks": [{ "type": "command", "command": "velluma hook pre-tool" }] }
     ],
     "PostToolUse": [
-      { "matcher": "apply_patch|Bash|spawn_agent|mcp__.*velluma.*", "hooks": [{ "type": "command", "command": "velluma hook post-tool" }] }
+      { "matcher": "apply_patch|Bash|shell|spawn_agent|mcp__.*velluma.*", "hooks": [{ "type": "command", "command": "velluma hook post-tool" }] }
     ],
     "SubagentStop": [
       { "matcher": "website-critic", "hooks": [{ "type": "command", "command": "velluma hook subagent-stop" }] }
