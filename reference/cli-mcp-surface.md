@@ -96,10 +96,10 @@ Keep their own default, because each writes one file: create page, page duplicat
 | `velluma make-site <folder> [--yes]` | none; the CLI, and the window's "Make … the site" button, never MCP | the registered sites that overlap the folder, one holding it or held by it; with `--yes` the folder becomes the site and their save histories are set aside, never deleted |
 | `velluma recover --release <site\|pool-id> [--yes]` | none; the CLI only | the recovery storage of a site no longer edited: its folder, its site and whether an operation is unfinished; with `--yes` it is deleted with the site's undo history, unless it is open in a window or holds an unfinished operation |
 | `velluma history` | query | committed receipts, newest first; then a `Kept copies:` line for each refused save that kept copies, as `recover` lists them |
-| `velluma render [--page index.html] [--width 1440] [--height 900] [--full-page] --out FILE.png` | none; runs `velluma-app --render`, writes only the PNG | the PNG path and its size; says when a full page was cut at 12000 px |
+| `velluma render [--page index.html] [--dev-url URL] [--width 1440] [--height 900] [--full-page] [--controls LIST] --out FILE.png` | none; runs `velluma-app --render`, writes only the PNG | the PNG path and its size; says when a full page was cut at 12000 px. `--controls` names the determinism switches (`fonts`, `animation`, `network`, `software`, `all` or `none`); with none named, fonts are loaded and every animation is held at one time, and `--controls none` renders as before that default |
 | `velluma explain --file F --element N --property P [--width W] [--state S] [--context JSON]` | engine facts: the file's element projection and CSS declarations, MCP `explain` | one JSON line: the matching rules in cascade order with file, line and condition, the winner, set here, inherited or unset, what it overrides, and what could not be matched (`partial`) |
-| `velluma observe [--page P] [--widths 390,768,1280] [--selector S \| --file F --element N]` | none; runs `velluma-app --observe` with a fixed read-only extraction, MCP `observe` | one JSON line: per width the viewport, the document's scroll size, and per element a box and a named set of computed properties, with the source element and line when matched |
-| `velluma check [--page P] [--widths 390,768,1280] [--strict] [--code C,...]` | engine facts for the source codes, then the same window for the measured ones, MCP `check` | one JSON line of typed findings (code, element, file, line, measured numbers, next action); exit 0 with findings, nonzero only when it cannot run or with `--strict` and findings |
+| `velluma observe [--page P] [--dev-url URL] [--widths 390,768,1280] [--selector S \| --file F --element N]` | none; runs `velluma-app --observe` with a fixed read-only extraction, MCP `observe` | one JSON line: per width the viewport, the document's scroll size, and per element a box and a named set of computed properties, with the source element and line when matched |
+| `velluma check [--page P] [--dev-url URL] [--widths 390,768,1280] [--strict] [--code C,...]` | engine facts for the source codes, then the same window for the measured ones, MCP `check` | one JSON line of typed findings (code, element, file, line, measured numbers, next action); exit 0 with findings, nonzero only when it cannot run, or with `--strict` and an error or warning or a check not measured |
 | `velluma autofix [--page P] [--width 390,768,1440] [--code C,...] [--dry-run] [--yes]` | the same window as `check`, for the measure and the re-check after the save; MCP `autofix` | one JSON line: each planned fix (code, element, the rule's file and line, value before and after), what was not fixed and why, what still fails, and with the save one receipt that one Undo takes back; `--dry-run` plans without writing |
 | `velluma snapshots` | canvas `snapshots` | snapshots oldest first with file count and bytes; damaged manifests |
 | `velluma project export [site] --out FILE` | local host | write the site's History, snapshots and publish settings to a progress bundle |
@@ -174,9 +174,19 @@ Keep their own default, because each writes one file: create page, page duplicat
 | `velluma fonts` | query | the fonts the project uses |
 | `velluma text-styles` | query | the text styles |
 | `velluma font add --family NAME --source google \| local \| bundled` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id and new digest; `bundled` copies one of the 19 open-licence families listed by `velluma fonts` into `fonts/<id>/` with its licence and adds its `@font-face` rules, as one file transaction |
-| `velluma scene add --page F --where SELECTOR --name N --object O` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id; a lit, animated three.js object in a canvas on an HTML page, with the vendored module copied once and a module generated from the parameters (`--colour`, `--metalness`, `--roughness`, `--wireframe`, `--shading`, `--light`, `--distance`, `--angle`, `--motion`, `--aspect`, `--max-height`, `--background`, `--label`), as one file transaction |
-| `velluma scene set --page F --name N` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id; changes the parameters named, the others keep their values |
-| `velluma scene remove --page F --name N` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id; takes out the canvas, script and module, and the vendored module when it was the last scene |
+| `velluma scene add --page F --where SELECTOR --name N --object O` | plan, stage, commit unless `--dry-run` | experimental: the plan, or the receipt id; a lit, animated three.js object in a canvas on an HTML page, with the vendored module copied once and a module generated from the parameters (`--colour`, `--metalness`, `--roughness`, `--wireframe`, `--shading`, `--light`, `--distance`, `--angle`, `--motion`, `--aspect`, `--max-height`, `--background`, `--label`), as one file transaction |
+| `velluma scene set --page F --name N` | plan, stage, commit unless `--dry-run` | experimental: the plan, or the receipt id; changes the parameters named, the others keep their values |
+| `velluma scene remove --page F --name N` | plan, stage, commit unless `--dry-run` | experimental: the plan, or the receipt id; takes out the canvas, script and module, and the vendored module when it was the last scene |
+| `velluma scene show --name N` | query | experimental: what plays the scene, its objects with the numbers `--node` takes and its keys with those `--key` takes |
+| `velluma scene stage --name N --page F --where SELECTOR` | plan, stage, commit unless `--dry-run` | experimental: the plan, or the receipt id; a glTF scene in `scenes/<name>.gltf` with its geometry beside it in `scenes/<name>.<8 hex>.bin`, a canvas on the page and Velluma's scene runtime copied once (`--shape`, `--label`, `--place`); MCP `scene_set` with `action` `stage` |
+| `velluma scene import --name N --file F` | plan, stage, commit unless `--dry-run` | experimental: the plan, or the receipt id; a `.glb` or `.gltf` checked by Velluma's validator and merged into the scene as a node, its geometry in its own `.bin` (`--node-name`, `--translation`, `--scale`); with no `--scale` the model is fitted to the stage beside what it holds and the receipt names the scale; a model over the 8 MiB site read limit is refused before anything is written; a camera still on its automatic framing follows the new node in the same change |
+| `velluma scene shape --name N --shape S` | plan, stage, commit unless `--dry-run` | experimental: the plan, or the receipt id; a primitive node (box, sphere, plane or torus) |
+| `velluma scene place --name N --node I` | plan, stage, commit unless `--dry-run` | experimental: the plan, or the receipt id; moves, turns (a quaternion) or scales one node |
+| `velluma scene trigger --name N --trigger T` | plan, stage, commit unless `--dry-run` | experimental: the plan, or the receipt id; when the scene's timeline plays: on scroll, load, view or hover (`--duration`, `--loop`) |
+| `velluma scene poster --name N --poster F` | plan, stage, commit unless `--dry-run` | experimental: the plan, or the receipt id; the still shown with reduced motion or no WebGL |
+| `velluma scene ambient --name N` | plan, stage, commit unless `--dry-run` | experimental: the plan, or the receipt id; the ambient light's colour and intensity |
+| `velluma scene frame --name N --node I` | plan, stage, commit unless `--dry-run` | experimental: the plan, or the receipt id; points the camera at a node and frames it |
+| `velluma scene key-add --name N --at PERCENT` | plan, stage, commit unless `--dry-run` | experimental: the plan, or the receipt id; a timeline key with node values; `key-move`, `key-remove`, `key-set` and `key-easing` change one key by its index |
 | `velluma timeline add --stylesheet F --page F --name N --tracks JSON` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id; a named sequence of animations across several elements, with triggers (load, view, scroll, hover, focus) and stagger, written as plain CSS in the stylesheet with a reduced-motion rule, and a small fallback script in the page when a track follows scroll or view; one effect on one element stays `motion enter`, `motion scroll`, `motion hover` or `motion record` |
 | `velluma timeline set --stylesheet F --page F --name N --tracks JSON` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id; replaces the tracks of the named timeline |
 | `velluma timeline remove --stylesheet F --name N [--page F]` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id; takes out the block and, when it was the last to need it, the script |
@@ -190,11 +200,11 @@ Keep their own default, because each writes one file: create page, page duplicat
 | `velluma license trial [--yes]` | kept for older scripts | during the free beta, that no key or trial is needed |
 | `velluma logs` | local diagnostics | recent events and their operation IDs; MCP `logs` reads the same rows (`level`, `since`, `lines`; at most 200 rows and 16000 bytes), read-only |
 | `velluma update check` or `velluma update install` | query or install | the update check, or the install result |
-| `velluma plugin install PATH [--yes]` | install into the app's data folder by hash; without `--yes` it only lists the capabilities asked for, each in plain words with its reason | the manifest and its capabilities (no MCP tool: granting a plugin is a person's act) |
+| `velluma plugin install PATH [--yes]` | no release runs plugins yet: it needs the plugin host of a source build. Install into the app's data folder by hash; without `--yes` it only lists the capabilities asked for, each in plain words with its reason | the manifest and its capabilities (no MCP tool: granting a plugin is a person's act) |
 | `velluma plugin list` | query | the installed plugins and their capabilities (MCP `plugin_list`) |
 | `velluma plugin remove ID` | delete the plugin's install folder only | the removed id (no MCP tool) |
 | `velluma plugin run [site] ID ACTION [--args JSON]` | plan, stage, commit unless `--dry-run`; without `--yes` and without a terminal it only plans | the plugin's answer, then the plan of its proposal and the receipt (MCP `plugin_run`; the plugin runs in a restricted host process and proposes, it never writes) |
-| `velluma mcp [--assets-from DIR] [--tools agent\|all\|studio\|code] <site>...` | all | stdio MCP server for the named site folders only; discover current operations and their argument schemas with `tools/list`. `--tools agent` lists the tools that read, build, edit and look, named in [mcp-tools.md](mcp-tools.md), and `more`, which lists or runs every other tool; `--tools studio` lists the 12 studio tools; `--tools code` lists seven tools: `search` and `execute`, which reach every tool, and `write`, `undo`, `history`, `render` and `directions` directly. `--assets-from DIR` names one folder outside the sites that `asset_add` and `asset_replace` may import from; with a window open, images come from inside the site |
+| `velluma mcp [--assets-from DIR] [--tools agent\|all\|studio\|code\|lean] <site>...` | all | stdio MCP server for the named site folders only; discover current operations and their argument schemas with `tools/list`. `--tools agent` lists the tools that read, build, edit and look, named in [mcp-tools.md](mcp-tools.md), and `more`, which lists or runs every other tool; `--tools studio` lists the 12 studio tools; `--tools code` lists seven tools: `search` and `execute`, which reach every tool, and `write`, `undo`, `history`, `render` and `directions` directly. `--assets-from DIR` names one folder outside the sites that `asset_add` and `asset_replace` may import from; with a window open, images come from inside the site |
 | `velluma hook session-start\|post-tool\|subagent-stop\|stop\|pre-tool\|prompt` | read; the stop event runs the site check | run by an agent's hooks: reads the hook's JSON on standard input and answers on standard output; the plugin's `hooks.json` wires each event |
 
 The generated contract supplies each tool's typed input definitions. The catalogue includes creation, HTML structure, grouped CSS edits and supported
@@ -214,6 +224,48 @@ An oversized class attribute or label that needs entity decoding leaves the page
 Global flags: `--json` (every host response as one JSON line, in order; the last line is the result; schema-versioned from the generated types), `--operation-id <id>` (retry with
 the same id after a timeout; never a new mutation), `-q`. a write command without `--dry-run` asks for confirmation on a
 terminal unless `--yes`; an MCP client confirms through its own approval.
+
+## Approving an agent's changes
+
+Each site is in one of two modes, set by the person in the window's agent menu. A site nobody has set is in the first.
+
+- **Preview first.** The agent works on a private copy of the site, so each call sees the ones before it. What it
+  changed waits in the window, where the person sees the page before and after and the changed lines, then applies or
+  discards it. Applying is one History entry that Undo takes back. If a file moved since it was shown, Apply refuses
+  and names it. Where the person and the agent changed the same file, the person's version stands and the agent is told
+  to read it again.
+- **Apply at once.** Each change is saved as the agent makes it.
+
+No tool argument changes the mode. A write's answer says what waits and, when no window has the site open, where to
+approve it. The copy holds the files a snapshot holds: hidden files, links, credentials, dependencies and build output
+stay out, and a changed file over 8 MB is named but cannot be applied. A new file the copy may not hold, such as
+`credentials.json`, is not kept, and the answer names it. `publish_*` tools act on the site itself, and `new` writes a
+folder outside every served site; neither waits. A publish that would change a site that waits is refused: with
+`save_settings`, or exported into it. `snapshot_save` keeps the site as the person has it, without what waits, and only
+the person deletes a snapshot there.
+
+### With a window open
+
+On the command line, when a window has the site open, `history` and `status` answer from the window. On a site in preview
+first, a command that changes the site waits for approval like an agent's change. It says on stderr what waits, its text
+says `waiting` where it would say `committed`, and with `--json` each line carries `"waiting": {"files": [...]}`. Reads
+then show the waiting state and say so on stderr, and `undo` and `redo` reach only what waits. On a site set to apply at
+once, the window applies the change as one History entry, and `undo` and `redo` run in the window, where they leave the
+changes the person made or kept there. One command changes a site at a time; another is refused until it ends. With no
+window open, commands write directly.
+
+These work beside the copy and are refused while the person approves changes first: `snapshot delete --yes`,
+`publish run` with `--save`, and `publish run`, `render`, `project export` and `new` when they would write into the site.
+
+### Pages from a dev server
+
+`check`, `observe` and `render` take `--dev-url URL` (MCP `check` and `render`: `dev_url`): the page comes from the
+site's own running dev server instead of the folder, which a framework site needs. The address is one on this computer,
+`http://127.0.0.1:PORT/`, `http://[::1]:PORT/` or `http://localhost:PORT/`; anything else is refused. The server has to
+run from the site's folder or the workspace that holds it, and another program's server is refused. When the command
+line cannot tell whose server it is, it says so and goes on; an agent's call is refused. `--page` is then a path such as
+`/about`, or a page file. A finding names its source line only where one element in the components can have rendered it.
+The dev server shows the site itself, so an agent's change that waits for approval is not in it, and the answer says so.
 
 ## Snapshots
 

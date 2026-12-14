@@ -1,17 +1,6 @@
 {
-  "description": "Velluma studio hooks: the site index at session start, a note on hand writes, the critic journal, the pause hold and the window door.",
+  "description": "Velluma studio hooks: a hold on agent writes while edits are paused, a new prompt ending the agent's turn in the window, and a note when a site file is written outside Velluma.",
   "hooks": {
-    "SessionStart": [
-      {
-        "matcher": "startup|clear|compact",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "velluma hook session-start"
-          }
-        ]
-      }
-    ],
     "UserPromptSubmit": [
       {
         "hooks": [
@@ -35,22 +24,11 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "Write|Edit|MultiEdit",
+        "matcher": "Write|Edit|MultiEdit|Bash",
         "hooks": [
           {
             "type": "command",
             "command": "velluma hook post-tool"
-          }
-        ]
-      }
-    ],
-    "SubagentStop": [
-      {
-        "matcher": "website-critic",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "velluma hook subagent-stop"
           }
         ]
       }

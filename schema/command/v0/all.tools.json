@@ -6,7 +6,7 @@
       "readOnlyHint": true,
       "title": "Info"
     },
-    "description": "Open a site and list its HTML and CSS files with their digests. Call it first, then find_elements or find_css on one file.",
+    "description": "Open a site and list its HTML and CSS files with their digests.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -29,7 +29,7 @@
       "readOnlyHint": true,
       "title": "Pages"
     },
-    "description": "List every page with route, file, format, title and links. Read it before page_new, page_copy, page_rename or page_delete.",
+    "description": "List every page with route, file, format, title and links.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -75,7 +75,7 @@
       "readOnlyHint": true,
       "title": "Links"
     },
-    "description": "List the links of one file, or of every page, with the element numbers link_set takes; with broken, the addresses that lead nowhere. Read it before link_set.",
+    "description": "List the links of one file, or of every page, with the element numbers link_set takes; with broken, the addresses that lead nowhere.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -106,7 +106,7 @@
       "readOnlyHint": true,
       "title": "Repeated"
     },
-    "description": "List the shared fragments of the plain HTML pages, with the pages that hold each and the element numbers repeated_edit takes. Read it first.",
+    "description": "List the shared fragments of the plain HTML pages, with the pages that hold each and the element numbers repeated_edit takes.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -129,7 +129,7 @@
       "readOnlyHint": false,
       "title": "Repeated edit"
     },
-    "description": "Rewrite one shared fragment on every page that holds it, with source, text, or name and value. Read repeated first, and the page digest with info or find_elements; plans unless dry_run is false.",
+    "description": "Rewrite one shared fragment on every page that holds it, with source, text, or name and value. Takes the fragment from repeated and the page digest from info or find_elements; plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -261,7 +261,7 @@
       "readOnlyHint": false,
       "title": "Page copy"
     },
-    "description": "Copy a page to a new route and adjust its relative links. Read pages first, then call with from and to.",
+    "description": "Copy a page to a new route and adjust its relative links, from one route to another.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -304,7 +304,7 @@
       "readOnlyHint": false,
       "title": "Page rename"
     },
-    "description": "Move a page to a new route and rewrite every link to it. Read pages first; plans unless dry_run is false.",
+    "description": "Move a page to a new route and rewrite every link to it. Plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -347,7 +347,7 @@
       "readOnlyHint": false,
       "title": "Page delete"
     },
-    "description": "Remove a page and retarget the links that point to it. Read pages first; plans unless dry_run is false.",
+    "description": "Remove a page and retarget the links that point to it. Plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -389,7 +389,7 @@
       "readOnlyHint": false,
       "title": "Link set"
     },
-    "description": "Point one link at a new address. Read links for the file and element number and info or find_elements for the page digest, then call with to.",
+    "description": "Point one link at a new address. Takes the element number from links, the page digest from info or find_elements, and the new address in to.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -500,7 +500,7 @@
       "readOnlyHint": false,
       "title": "Component use"
     },
-    "description": "Place a copy of a plain HTML component against an element of a page with the first copy's values. Read find_components first, and the page digest with info or find_elements; plans unless dry_run is false.",
+    "description": "Place a copy of a plain HTML component against an element of a page with the first copy's values. Takes the component name from find_components and the page digest from info or find_elements; plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -818,6 +818,9 @@
           "items": {
             "additionalProperties": false,
             "properties": {
+              "base": {
+                "type": "string"
+              },
               "contents": {
                 "type": "string"
               },
@@ -978,7 +981,7 @@
       "readOnlyHint": true,
       "title": "Find css"
     },
-    "description": "List the CSS declarations of one stylesheet with selector, property, value, occurrence and digest. Read it, then call style with the digest. Answers total and next. Default page budget is 40 rules and 9,000 bytes of rows.",
+    "description": "List the CSS declarations of one stylesheet with selector, property, value, occurrence and digest; style takes the digest. Answers total and next. Default page budget is 40 rules and 9,000 bytes of rows.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -1024,7 +1027,7 @@
       "readOnlyHint": true,
       "title": "Find similar"
     },
-    "description": "List the elements like one component element: the same component or class set, in every markup file. Read the element with find_elements first, then call.",
+    "description": "List the elements like one component element: the same component or class set, in every markup file. Takes an element number from find_elements.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -1058,7 +1061,7 @@
       "readOnlyHint": true,
       "title": "Find components"
     },
-    "description": "List every component the project defines, with props and uses, and every use the editor cannot prove. Read it before component_of or props.",
+    "description": "List every component the project defines, with props and uses, and every use the editor cannot prove.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -1081,7 +1084,7 @@
       "readOnlyHint": true,
       "title": "Component of"
     },
-    "description": "Find a component's definition from one of its instances (file and element), or its instances from the definition (file and component). Read find_components first.",
+    "description": "Find a component's definition from one of its instances (file and element), or its instances from the definition (file and component).",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -1116,7 +1119,7 @@
       "readOnlyHint": true,
       "title": "Find keyframes"
     },
-    "description": "List every @keyframes block with its stops, use counts and the files that did not parse. Read it before keyframe_edit.",
+    "description": "List every @keyframes block with its stops, use counts and the files that did not parse.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -1139,7 +1142,7 @@
       "readOnlyHint": true,
       "title": "Token coverage"
     },
-    "description": "Report whether one stylesheet has complete CSS variable coverage. Read it before changing a design token with design.",
+    "description": "Report whether one stylesheet has complete CSS variable coverage.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -1243,7 +1246,7 @@
       "readOnlyHint": false,
       "title": "Frontmatter"
     },
-    "description": "Change one frontmatter value of a Markdown or MDX page, such as its title. Read the file digest with info, then call with the key and the new value.",
+    "description": "Change one frontmatter value of a Markdown or MDX page, such as its title. Takes the file digest from info, the key and the new value.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -2603,7 +2606,7 @@
           "type": "string"
         },
         "ops": {
-          "description": "Each item is the arguments of one tool plus op: text, attr, insert, move, delete or css_rules. insert takes as: \"$name\"; any op takes target: \"$name\" for that element. move takes before, after, first_child or last_child with a selector or $name.",
+          "description": "Each item is the arguments of one tool plus op: text, attr, insert, move, delete or css_rules. insert takes as: \"$name\"; any op takes target: \"$name\" for that element. move takes before, after, first_child or last_child with a selector or $name. An op with the digest you read before the batch names an element of that reading, wherever earlier ops moved it.",
           "items": {
             "properties": {
               "as": {
@@ -2875,7 +2878,7 @@
       "readOnlyHint": true,
       "title": "Intent"
     },
-    "description": "Read an element as a layout kind, direction, wrap, gap, padding, alignment and tracks, plus each child's sizing mode, as authored with a certainty per field. Read it before layout or size.",
+    "description": "Read an element as a layout kind, direction, wrap, gap, padding, alignment and tracks, plus each child's sizing mode, as authored with a certainty per field.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -2909,7 +2912,7 @@
       "readOnlyHint": true,
       "title": "Colors"
     },
-    "description": "List every literal color in the site's CSS and where it is used. Read it before recolor or design palette-grade.",
+    "description": "List every literal color in the site's CSS and where it is used.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -2932,7 +2935,7 @@
       "readOnlyHint": false,
       "title": "Recolor"
     },
-    "description": "Replace one color everywhere the CSS uses it. Read colors first; plans unless dry_run is false.",
+    "description": "Replace one color everywhere the CSS uses it. Plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -2968,7 +2971,7 @@
       "readOnlyHint": true,
       "title": "Tokens"
     },
-    "description": "List every design token with type, value, alias target, base value through its alias chain, value per mode, file, uses and the locators style changes takes. Read it before editing tokens or CSS.",
+    "description": "List every design token with type, value, alias target, base value through its alias chain, value per mode, file, uses and the locators style changes takes.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -2991,7 +2994,7 @@
       "readOnlyHint": true,
       "title": "Conditions"
     },
-    "description": "List the site's condition axis: viewport, container, scheme and motion queries with width and rule count, the direction (mobile-first, desktop-first or mixed), and Tailwind screens. Read it before writing under a media query.",
+    "description": "List the site's condition axis: viewport, container, scheme and motion queries with width and rule count, the direction (mobile-first, desktop-first or mixed), and Tailwind screens.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -3014,7 +3017,7 @@
       "readOnlyHint": false,
       "title": "Token new"
     },
-    "description": "Create several design tokens, such as a type or spacing scale, in one change. A row gives a value, or an alias naming a declared token, written as var(--x). Read tokens first; plans unless dry_run is false.",
+    "description": "Create several design tokens, such as a type or spacing scale, in one change. A row gives a value, or an alias naming a declared token, written as var(--x). Plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -3073,7 +3076,7 @@
       "readOnlyHint": false,
       "title": "Token mode"
     },
-    "description": "Redefine declared tokens in one block, under a selector such as [data-theme=dark] or a condition such as @media (prefers-color-scheme: dark), as one change. Read tokens first; plans unless dry_run is false.",
+    "description": "Redefine declared tokens in one block, under a selector such as [data-theme=dark] or a condition such as @media (prefers-color-scheme: dark), as one change. Plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -3385,7 +3388,7 @@
       "readOnlyHint": true,
       "title": "Hardcoded"
     },
-    "description": "List repeated literal colors, fonts, sizes and spacings in CSS, with counts. Read it, then call design literal-promote to make one a token.",
+    "description": "List repeated literal colors, fonts, sizes and spacings in CSS, with counts; design literal-promote makes one a token.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -3408,7 +3411,7 @@
       "readOnlyHint": true,
       "title": "Fonts"
     },
-    "description": "List the font families the site uses, with its @font-face rules and font links. Read it before font_add or design font-assign.",
+    "description": "List the font families the site uses, with its @font-face rules and font links.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -3431,7 +3434,7 @@
       "readOnlyHint": true,
       "title": "Text styles"
     },
-    "description": "List named text styles: classes that hold font family, size, weight, line height and letter spacing. Read it before design text-style actions.",
+    "description": "List named text styles: classes that hold font family, size, weight, line height and letter spacing.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -3454,7 +3457,7 @@
       "readOnlyHint": false,
       "title": "Font add"
     },
-    "description": "Add a font to the site: google writes an @import, local an @font-face for a project file, bundled copies one of Velluma's open-licence families into fonts/. Read fonts first; plans unless dry_run is false.",
+    "description": "Add a font to the site: google writes an @import, local an @font-face for a project file, bundled copies one of Velluma's open-licence families into fonts/. Plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -3511,7 +3514,7 @@
       "readOnlyHint": false,
       "title": "Design"
     },
-    "description": "Change the design system in one change: token-save, -create, -rename, font-assign, literal-promote, text-style-save, -create, -rename, palette-grade, rule-remove or import-remove. Read tokens first; plans unless dry_run is false.",
+    "description": "Change the design system in one change: token-save, -create, -rename, font-assign, literal-promote, text-style-save, -create, -rename, palette-grade, rule-remove or import-remove. Plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -3636,7 +3639,7 @@
       "readOnlyHint": false,
       "title": "Keyframe edit"
     },
-    "description": "Edit a CSS keyframes block. To create several stops together, pass path and stops. Read find_keyframes first. Plans unless dry_run is false.",
+    "description": "Edit a CSS keyframes block. To create several stops together, pass path and stops. Plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -3837,7 +3840,7 @@
       "readOnlyHint": false,
       "title": "Scene add"
     },
-    "description": "Put real 3D on a page: a lit, animated object in a canvas, drawn by three.js copied into the site's own assets (no CDN). One change, one undo. Plans unless dry_run is false.",
+    "description": "Experimental. Put real 3D on a page: a lit, animated object in a canvas, drawn by three.js copied into the site's own assets (no CDN). One change, one undo. Plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -3979,10 +3982,32 @@
       "readOnlyHint": false,
       "title": "Scene set"
     },
-    "description": "Change the parameters of a scene by name; the ones left out keep their values. Plans unless dry_run is false.",
+    "description": "Experimental. Change a 3D scene by name: a module scene's parameters (the rest keep their values), or with action one edit of a glTF scene in scenes/<name>.gltf, staged first. Plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
+        "action": {
+          "description": "One edit of the glTF scene; each takes the fields scene <action> --help lists.",
+          "enum": [
+            "stage",
+            "import",
+            "place",
+            "trigger",
+            "poster",
+            "key-add",
+            "key-move",
+            "key-remove",
+            "key-set",
+            "key-easing",
+            "shape",
+            "ambient",
+            "frame",
+            "remove-node",
+            "surface",
+            "rig"
+          ],
+          "type": "string"
+        },
         "angle": {
           "description": "Camera elevation in degrees; default 15.",
           "maximum": 80,
@@ -3992,6 +4017,11 @@
         "aspect": {
           "description": "W:H with whole numbers from 1 to 32; default 16:9.",
           "type": "string"
+        },
+        "at": {
+          "description": "Scroll: percent of the page, 0 to 100. Load, view and hover: milliseconds, 0 to the duration.",
+          "minimum": 0,
+          "type": "number"
         },
         "background": {
           "description": "transparent (default), #rrggbb or a custom property.",
@@ -4012,6 +4042,33 @@
           "description": "Omitted or true plans without saving. False applies the change.",
           "type": "boolean"
         },
+        "duration": {
+          "description": "Load, view and hover: milliseconds.",
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "easing": {
+          "enum": [
+            "linear",
+            "ease-in",
+            "ease-out",
+            "ease-in-out"
+          ],
+          "type": "string"
+        },
+        "file": {
+          "description": "import: a .glb or .gltf file.",
+          "type": "string"
+        },
+        "intensity": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "key": {
+          "description": "The key's index on the timeline.",
+          "minimum": 0,
+          "type": "integer"
+        },
         "label": {
           "description": "The canvas's accessible name; default 3D <object>.",
           "maxLength": 120,
@@ -4025,6 +4082,9 @@
             "rim"
           ],
           "type": "string"
+        },
+        "loop": {
+          "type": "boolean"
         },
         "max_height": {
           "description": "Pixels; default 480.",
@@ -4051,6 +4111,14 @@
           "description": "The scene's name: lower-case letters, digits and hyphens. It names assets/scenes/<name>.js.",
           "type": "string"
         },
+        "node": {
+          "description": "The node's index in the scene.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "node_name": {
+          "type": "string"
+        },
         "operation_id": {
           "description": "Retry id: 32 lower-case hex digits. Repeat it to retry after a lost reply.",
           "pattern": "^(?!0{32}$)[0-9a-f]{32}$",
@@ -4060,10 +4128,48 @@
           "description": "The HTML page, such as index.html.",
           "type": "string"
         },
+        "place": {
+          "enum": [
+            "after",
+            "inside"
+          ],
+          "type": "string"
+        },
+        "poster": {
+          "description": "The still image shown without WebGL or with reduced motion.",
+          "type": "string"
+        },
+        "rig": {
+          "enum": [
+            "window",
+            "studio",
+            "rim",
+            "dusk"
+          ],
+          "type": "string"
+        },
+        "rotation": {
+          "description": "A quaternion: x, y, z, w",
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "type": "array"
+        },
         "roughness": {
           "maximum": 1,
           "minimum": 0,
           "type": "number"
+        },
+        "scale": {
+          "description": "x, y, z",
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
         },
         "shading": {
           "enum": [
@@ -4072,8 +4178,48 @@
           ],
           "type": "string"
         },
+        "shape": {
+          "enum": [
+            "box",
+            "sphere",
+            "plane",
+            "torus"
+          ],
+          "type": "string"
+        },
         "site": {
           "description": "Site folder, one of those the server was started with.",
+          "type": "string"
+        },
+        "surface": {
+          "enum": [
+            "as-made",
+            "matte",
+            "gloss",
+            "metal"
+          ],
+          "type": "string"
+        },
+        "translation": {
+          "description": "x, y, z",
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "trigger": {
+          "enum": [
+            "scroll",
+            "load",
+            "view",
+            "hover"
+          ],
+          "type": "string"
+        },
+        "where": {
+          "description": "stage: CSS selector matching exactly one element.",
           "type": "string"
         },
         "wireframe": {
@@ -4082,7 +4228,6 @@
       },
       "required": [
         "site",
-        "page",
         "name"
       ],
       "type": "object"
@@ -4096,7 +4241,7 @@
       "readOnlyHint": false,
       "title": "Scene remove"
     },
-    "description": "Remove a scene by name: its canvas, script and module, and the three.js copy when it was the last scene. Undo restores them. Plans unless dry_run is false.",
+    "description": "Experimental. Remove a 3D scene by name: its canvas, script and module, and the three.js copy when it was the last scene. Undo restores them. Plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -4479,7 +4624,7 @@
       "readOnlyHint": true,
       "title": "Blocks"
     },
-    "description": "List the blocks add and compose take, each with its group, its copy slots and its link slots (links, when it has any). Read it before add or compose.",
+    "description": "List the blocks add and compose take, each with its group, its copy slots and its link slots (links, when it has any).",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -4502,7 +4647,7 @@
       "readOnlyHint": true,
       "title": "Looks"
     },
-    "description": "List the looks look_apply and compose take, each with its suits, fonts and tokens. Read it before look_apply or compose.",
+    "description": "List the looks look_apply and compose take, each with its suits, fonts and tokens.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -4525,7 +4670,7 @@
       "readOnlyHint": false,
       "title": "Add"
     },
-    "description": "Add one block by name as the last child of the page's main, or of the element given by into. Creates and links a stylesheet when the page has none; a Tailwind site gets utility classes. Read blocks first.",
+    "description": "Add one block by name as the last child of the page's main, or of the element given by into. Creates and links a stylesheet when the page has none; a Tailwind site gets utility classes.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -4583,7 +4728,7 @@
       "readOnlyHint": false,
       "title": "Look apply"
     },
-    "description": "Write a look's tokens and fonts in one change, setting tokens that exist and adding the rest. Read looks first; plans unless dry_run is false.",
+    "description": "Write a look's tokens and fonts in one change, setting tokens that exist and adding the rest. Plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -4621,7 +4766,7 @@
       "readOnlyHint": false,
       "title": "Compose"
     },
-    "description": "Compose a page from a brief with one Undo: look, head, and sections with copy and links by slot. Reports unlinked links and not_set head fields. Read blocks and looks first; plans unless dry_run is false.",
+    "description": "Compose a page from a brief with one Undo: look, head, and sections with copy and links by slot. Reports unlinked links and not_set head fields. Plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -4725,7 +4870,7 @@
       "readOnlyHint": true,
       "title": "Motion list"
     },
-    "description": "List the site's motion: each animating or transitioning rule with trigger, keyframes and reduced-motion coverage, plus every @keyframes block. Read it before the motion tools.",
+    "description": "List the site's motion: each animating or transitioning rule with trigger, keyframes and reduced-motion coverage, plus every @keyframes block.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -5851,7 +5996,7 @@
       "readOnlyHint": false,
       "title": "Direction"
     },
-    "description": "Give the site a direction: a ground (seed, tint) re-derives every colour keeping contrast; ratio, density, corner, edge and tempo move type, space, shape and motion in the same change. One Undo. Plans unless dry_run is false.",
+    "description": "Give the site a direction: ground (seed, tint) re-derives colours; ratio, density, corner, edge and tempo move axes; mode accept_authored keeps a first stylesheet as written. One Undo. Plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -5870,6 +6015,10 @@
           "description": "space: multiplier for every spacing value.",
           "exclusiveMinimum": 0,
           "type": "number"
+        },
+        "digest": {
+          "description": "accept_authored needs it: the stylesheet's current SHA-256, the digest read or info gives for that file.",
+          "type": "string"
         },
         "dry_run": {
           "default": true,
@@ -5897,6 +6046,14 @@
           "minimum": 0.5,
           "type": "number"
         },
+        "mode": {
+          "description": "transform (default) re-derives colours and axes; accept_authored takes a first authored stylesheet into the design system as written, with its stylesheet and digest.",
+          "enum": [
+            "transform",
+            "accept_authored"
+          ],
+          "type": "string"
+        },
         "operation_id": {
           "description": "Retry id: 32 lower-case hex digits. Repeat it to retry after a lost reply.",
           "pattern": "^(?!0{32}$)[0-9a-f]{32}$",
@@ -5911,12 +6068,16 @@
           "type": "boolean"
         },
         "seed": {
-          "description": "The new accent, #rrggbb; accents keep their colour when omitted.",
+          "description": "The new accent, #rrggbb; it goes with ground and is refused without one. Accents keep their colour when omitted.",
           "pattern": "^#[0-9a-fA-F]{6}$",
           "type": "string"
         },
         "site": {
           "description": "Site folder, one of those the server was started with.",
+          "type": "string"
+        },
+        "stylesheet": {
+          "description": "accept_authored needs it: the authored .css file's path in the site, such as styles.css.",
           "type": "string"
         },
         "tempo": {
@@ -6130,7 +6291,7 @@
       "readOnlyHint": true,
       "title": "Assets"
     },
-    "description": "List every image with its uses and whether it is used, unsure or unused, plus broken addresses. Read it before any asset tool.",
+    "description": "List every image with its uses and whether it is used, unsure or unused, plus broken addresses.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -6217,7 +6378,7 @@
       "readOnlyHint": false,
       "title": "Asset replace"
     },
-    "description": "Swap an image's bytes so every use follows. Read assets first; an image with unsure uses is refused unless confirm is true.",
+    "description": "Swap an image's bytes so every use follows. An image with unsure uses is refused unless confirm is true.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -6262,7 +6423,7 @@
       "readOnlyHint": false,
       "title": "Asset optimize"
     },
-    "description": "Make a PNG or JPEG smaller, at most max_width pixels wide, or convert it with to webp. Read assets first; unsure uses need confirm.",
+    "description": "Make a PNG or JPEG smaller, at most max_width pixels wide, or convert it with to webp. Unsure uses need confirm.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -6528,7 +6689,7 @@
       "readOnlyHint": false,
       "title": "Asset remove"
     },
-    "description": "Remove an image that no page uses. Read assets first; a proven use refuses, unsure uses need confirm. Plans unless dry_run is false.",
+    "description": "Remove an image that no page uses. A proven use refuses, unsure uses need confirm. Plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -6583,6 +6744,10 @@
         },
         "receipt_id": {
           "description": "Receipt to take back, from history.",
+          "type": "string"
+        },
+        "since": {
+          "description": "The position of the History entry you read; refused as UNDO_HISTORY_MOVED when another origin changed the history after it.",
           "type": "string"
         },
         "site": {
@@ -6885,7 +7050,7 @@
       "readOnlyHint": true,
       "title": "Render"
     },
-    "description": "Look at pages after each round of changes, at a phone and a desktop width, and judge them as the client would: render a page of a plain static site; returns the image, path and six proofs. Send all pages and widths in one call.",
+    "description": "Look at pages after each round of changes, at a phone and a desktop width, and judge them as the client would: render a page of a static site, or of dev_url; returns the image, path and six proofs. Send all pages and widths in one call.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -6896,6 +7061,10 @@
             "task",
             "last"
           ],
+          "type": "string"
+        },
+        "dev_url": {
+          "description": "The address of the site's own running dev server, such as http://127.0.0.1:5173/: the page comes from it instead of the folder. A framework site needs it; page is then a path such as /about.",
           "type": "string"
         },
         "full_page": {
@@ -7164,6 +7333,10 @@
           },
           "type": "array"
         },
+        "dev_url": {
+          "description": "The address of the site's own running dev server, such as http://127.0.0.1:5173/: the page comes from it instead of the folder. A framework site needs it; page is then a path such as /about.",
+          "type": "string"
+        },
         "page": {
           "description": "The page's path inside the site; index.html when left out.",
           "type": "string"
@@ -7366,7 +7539,7 @@
       "readOnlyHint": true,
       "title": "Look"
     },
-    "description": "See the subject in phone and desktop crops. Read hierarchy, style owners, failed checks and preserve targets in site_data. Edit with the selected element and its page sha256. Page through evidence with the revision.",
+    "description": "Phone and desktop crops of a selected element, with its hierarchy, style owners, failed checks and preserve targets in site_data. Gives the element number and page sha256 that edits take. A revision pages through the evidence.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -7464,7 +7637,7 @@
       "readOnlyHint": true,
       "title": "Publish targets"
     },
-    "description": "List where the site can be published, with each tool's install state and limits. Call it first, then publish_plan.",
+    "description": "List where the site can be published, with each tool's install state and limits.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -7487,7 +7660,7 @@
       "readOnlyHint": true,
       "title": "Publish plan"
     },
-    "description": "Show what publishing would do, with the checks, the commands and a confirm token. Read publish_targets first, then call publish_run with the token.",
+    "description": "Show what publishing would do, with the checks, the commands and a confirm token that publish_run takes.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -7614,7 +7787,7 @@
       "readOnlyHint": true,
       "title": "Publish history"
     },
-    "description": "List earlier publishes, newest first, with target, URL and result. Read it to see what went out last.",
+    "description": "List earlier publishes, newest first, with target, URL and result.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -7642,7 +7815,7 @@
       "readOnlyHint": true,
       "title": "Plugin list"
     },
-    "description": "List the installed plugins with the capabilities each was granted. Read it before plugin_run.",
+    "description": "List the installed plugins with the capabilities each was granted.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {},
@@ -7700,7 +7873,7 @@
       "readOnlyHint": true,
       "title": "Guide"
     },
-    "description": "Expert notes for a kind of site: where its idea comes from, composition, images, type, what visitors expect and what looks generic. Weigh them; they are not steps. With no kind, lists the kinds. Read-only; takes no site.",
+    "description": "Optional reference notes for a kind of site: composition, images, type and what visitors expect. With no kind, lists the kinds. Read-only; takes no site.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -7721,7 +7894,7 @@
       "readOnlyHint": false,
       "title": "Brief"
     },
-    "description": "The site's brief: name, purpose, audience, register, voice, one-sentence direction, the person's constraints, decisions and exceptions. Read it first; write the register and the direction before the design system.",
+    "description": "The site's brief: name, purpose, audience, register, voice, direction, constraints, decisions and exceptions, each with who wrote it. Fields the person wrote stay theirs unless replace is true.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -7740,7 +7913,29 @@
         },
         "carries": {
           "additionalProperties": false,
-          "description": "Which part of the direction a section carries. Every section of a built page needs one, its header and footer none; at most 80 entries.",
+          "description": "Which part of the direction one section or a list of sections carries; at most 80 entries.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "page": {
+                "type": "string"
+              },
+              "part": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "section": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "page",
+              "section"
+            ],
+            "type": "object"
+          },
           "properties": {
             "page": {
               "description": "The page file, such as index.html.",
@@ -7754,7 +7949,7 @@
               ]
             },
             "section": {
-              "description": "The section's label as the stop check names it; label#N, the Nth in source order, when two sections share a label.",
+              "description": "The section's label; label#N, the Nth in source order, when two sections share a label.",
               "type": "string"
             }
           },
@@ -7762,7 +7957,10 @@
             "page",
             "section"
           ],
-          "type": "object"
+          "type": [
+            "object",
+            "array"
+          ]
         },
         "drop": {
           "additionalProperties": {
@@ -7788,7 +7986,7 @@
               "null"
             ]
           },
-          "description": "Fields to write: name, purpose, audience, register, voice, direction; null clears one, each keeps 400 characters. register: 8+ words on the subject's own world, the sites its audience trusts, what they share and the genre's template to beat. direction: one sentence of 5+ words drawn from it.",
+          "description": "Fields to write: name, purpose, audience, register, voice, direction; null clears one, each keeps 400 characters.",
           "type": "object"
         },
         "site": {
@@ -7796,7 +7994,7 @@
           "type": "string"
         },
         "source": {
-          "description": "Only the window sets person; agents send agent, or leave it out.",
+          "description": "agent only; the person's words come from the window.",
           "enum": [
             "agent",
             "person"
@@ -7818,7 +8016,7 @@
       "readOnlyHint": true,
       "title": "Directions"
     },
-    "description": "Before a new site's pages, render three candidate first screens: one image each, 1440 beside 390, site images copied in, nothing written to the site. Pick one and save it with brief set direction.",
+    "description": "Render three candidate first screens: one image each, 1440 beside 390, site images copied in, nothing written to the site. Reports colour and structure distances between them.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {

@@ -2,7 +2,7 @@
   "mcpServers": {
     "velluma": {
       "command": "velluma",
-      "args": ["mcp", "--tools", "agent", "."]
+      "args": ["mcp", "--tools", "direct", "."]
     }
   }
 }

@@ -1,5 +1,3 @@
 # Velluma studio plugin
 
-The plugin for the `studio` tool profile: `velluma mcp --tools studio .`, three short skills, the critic and the safety hooks. The method also lives in the server instructions, so a client that loads no skill still receives it.
-
-The Stop hook is left out until the stop check for the studio profile lands.
+The plugin for the `studio` tool profile: `velluma mcp --tools studio .`, three short skills of optional techniques, an optional critic and three hooks. The hooks hold agent writes while the person has paused edits in the Velluma window, end the agent's turn in the window when the person sends a new prompt, and note when a site file is written outside Velluma, where undo and history do not reach.

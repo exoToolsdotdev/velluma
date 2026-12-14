@@ -31,7 +31,7 @@ velluma path/to/site
 
 ## Plugin setup
 
-The plugins start the MCP server with `velluma mcp --tools agent .`, so install Velluma first and run your agent from the site folder.
+The default plugin starts the MCP server with `velluma mcp --tools direct .`, so install Velluma first and run your agent from the site folder.
 
 Claude Code, from a clone of this repository:
 
@@ -42,10 +42,12 @@ claude --plugin-dir /path/to/this/repository/plugin
 Codex, or any MCP client, without the plugin:
 
 ```sh
-codex mcp add velluma -- velluma mcp --tools agent .
+codex mcp add velluma -- velluma mcp --tools direct .
 ```
 
-`plugin/` has the skills, the critic agent and the safety hooks for Claude Code and Codex. `plugin-studio/` is the variant for the `studio` tool profile: `velluma mcp --tools studio .`.
+`plugin/` has four optional skills (craft references, editing, restyling, shipping), an optional critic agent and three hooks, for Claude Code and Codex. The hooks hold agent writes while the person has paused edits in the Velluma window, close the turn the window keeps open for undo when the person sends the agent a new prompt, and note when a site file is written outside Velluma. Nothing in the plugin is a required step. `plugin-studio/` is the variant for the `studio` tool profile: `velluma mcp --tools studio .`.
+
+`velluma mcp --tools direct .` exposes five fixed tools (`search`, `view`, `edit`, `write` and `undo`) and is the default launched by `plugin/` and Connect. `velluma mcp --tools batch .` is the experimental script surface (`search`, `query`, `execute`, `write` and `undo`). Earlier profiles (`--tools agent` and `--tools lean`) remain available.
 
 ## Reference
 

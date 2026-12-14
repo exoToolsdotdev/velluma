@@ -1,7 +1,7 @@
 {
   "name": "velluma-studio",
   "version": "0.1.0",
-  "description": "Build and change websites with Velluma studio tools: whole-file writes, renders with measured defects, a design seed and a sceptical design critic.",
+  "description": "Build and change websites with Velluma studio tools: guarded undoable whole-file writes, renders with measured defects, an optional independent critic and a hold on agent writes while the person has paused edits.",
   "author": { "name": "exoTools", "url": "https://velluma.exotools.dev" },
   "homepage": "https://velluma.exotools.dev",
   "license": "MIT",

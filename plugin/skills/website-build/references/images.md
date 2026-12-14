@@ -3,8 +3,8 @@
 Photographs carry most sites.
 
 - Look at every photo before placing it. Use it where its subject serves the section.
-- Crop each one to its subject with `asset_crop`; keep one aspect family across the site (for example 4:5 and 3:2).
-- Frame them the same way everywhere: radius, border, inset or caption, from the layout signature.
+- Crop each one to its subject with `asset_crop`. Keep a small set of aspect ratios so the site holds together; a full-bleed photo, a cutout or a tight detail can break the set when the layout wants it.
+- Treat images by the layout signature: framed, full-bleed, cut out, layered with product or interface shots, or built into an inline SVG scene.
 - Size with `asset_resize` and serve sizes with `asset_responsive`, so the phone never loads the desktop file.
 - Every image has alt text that says what it shows for this client.
 - Text over a photo needs an opaque or strongly tinted layer behind it; `check` measures that contrast.

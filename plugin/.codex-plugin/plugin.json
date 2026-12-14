@@ -1,7 +1,7 @@
 {
   "name": "velluma",
   "version": "0.1.0",
-  "description": "Build and change websites with Velluma: design-system-first skills, a sceptical design critic, guarded edits, renders with measured defects and a stop check.",
+  "description": "Build and change websites with Velluma: guarded undoable edits, renders with measured defects, an optional independent critic and a hold on agent writes while the person has paused edits.",
   "author": { "name": "exoTools", "url": "https://velluma.exotools.dev" },
   "homepage": "https://velluma.exotools.dev",
   "license": "MIT",

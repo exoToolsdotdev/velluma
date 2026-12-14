@@ -100,6 +100,9 @@
           "items": {
             "additionalProperties": false,
             "properties": {
+              "base": {
+                "type": "string"
+              },
               "contents": {
                 "type": "string"
               },

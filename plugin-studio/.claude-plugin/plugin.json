@@ -1,7 +1,7 @@
 {
   "name": "velluma-studio",
   "version": "0.1.0",
-  "description": "Build and edit websites with Velluma's studio tools: whole-file writes that stay guarded and undoable, renders with measured defects, a design seed and a separate critic.",
+  "description": "Build and edit websites with Velluma's studio tools: whole-file writes that stay guarded and undoable, renders with measured defects, an optional independent critic, and a hold on agent writes while the person has paused edits.",
   "author": { "name": "exoTools" },
   "homepage": "https://velluma.exotools.dev",
   "keywords": ["website", "web design", "html", "css", "editor"]

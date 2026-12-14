@@ -1,24 +1,20 @@
 ---
 name: website-restyle
-description: Changes the look of an existing website with Velluma while keeping its pages, words and links. Use for a rebrand, new colours or faces, spacing changes or a visual polish.
+description: Examples for changing the look of an existing website with Velluma while keeping its pages, words and links. Use for a rebrand, new colours or faces, spacing changes or a visual polish.
 ---
 
 # Restyle a website
 
-Work in the site's own files through Velluma so the client can undo the change. Use exact replacements for existing pages and whole files for new pages.
+Changes made through Velluma stay in the site's own files and the client can undo each one. Existing pages take exact replacements; new pages take whole files.
 
-## Read the subject
+## Reading the current design
 
-Call `look` with the person's request and the page and selector of each section in scope. Study the phone and desktop crops. Use the hierarchy, computed values and their source owners to find where the design is made. Follow a revision handle when you need a source range or another rule.
+`look` with the request and the page and selector of each section in scope returns phone and desktop crops, the hierarchy, computed values and the source that owns each value. A revision handle reaches a source range or another rule. The packet's preserve targets list the words, links, anchors and imagery a restyle usually keeps.
 
-Keep the site's words, links, anchors and imagery wherever the brief leaves them in place. The packet's preserve targets help you check the site's typography, images, navigation and composition against what you see.
+## Making the change
 
-## Compose the change
+A direction taken from the client's own world and the site's current look serves better than a house style. The parts that carry a look are type pairing and scale (`font_add` seats a bundled face), colour and contrast, surface and spacing, composition, and motion that respects `prefers-reduced-motion`. A change can be large, such as a new ground, a new hero form or another typeface, when the request asks for one. Shared tokens move shared uses together; literals can be adopted into tokens when the request is a token migration.
 
-Choose one direction for the affected sections. Use shared tokens where the brief asks shared uses to move together. Adopt literals when the brief calls for a token migration. Make every stylesheet change with Velluma's `style`, `css_rules`, `font_add` or exact `write`. Keep stylesheet changes out of Bash, Write and Edit. Review the whole result together.
+Stylesheet changes go through Velluma's `style`, `css_rules`, `font_add` or an exact `write`. Changes made with Bash, Write and Edit sit outside Velluma's undo and history.
 
-## Judge the result
-
-Use `look` again after the last edit. Check how the direction reads at phone and desktop widths. Use `check` for real overflow, contrast and the links the brief asks to preserve. Verify preserved copy against the original bytes with the source or diff handle.
-
-Finish when the person reviewing the rendered result can see the requested change and the required guards pass.
+`look` after the change shows how it reads at phone and desktop widths, and `check` measures overflow, contrast and links.

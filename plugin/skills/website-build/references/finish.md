@@ -1,6 +1,6 @@
 # Finish
 
-Once the design stands, every page has:
+What visitors and search engines expect of a finished page:
 
 - `lang` on `<html>`, a `<title>` that names the page and the client, and a `<meta name="description">`;
 - Open Graph title, description and image (`og:title`, `og:description`, `og:image`);
@@ -10,4 +10,4 @@ Once the design stands, every page has:
 - visible keyboard focus, colour contrast at AA, motion that stops under `prefers-reduced-motion`;
 - links that resolve, anchors that exist, images with alt text and sized files.
 
-`check` reports most of these. Render every changed page once more after the last fix.
+`check` reports most of these.

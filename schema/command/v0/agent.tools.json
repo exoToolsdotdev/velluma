@@ -6,7 +6,7 @@
       "readOnlyHint": false,
       "title": "Brief"
     },
-    "description": "The site's brief: name, purpose, audience, register, voice, one-sentence direction, the person's constraints, decisions and exceptions. Read it first; write the register and the direction before the design system.",
+    "description": "The site's brief: name, purpose, audience, register, voice, direction, constraints, decisions and exceptions, each with who wrote it. Fields the person wrote stay theirs unless replace is true.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -25,7 +25,29 @@
         },
         "carries": {
           "additionalProperties": false,
-          "description": "Which part of the direction a section carries. Every section of a built page needs one, its header and footer none; at most 80 entries.",
+          "description": "Which part of the direction one section or a list of sections carries; at most 80 entries.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "page": {
+                "type": "string"
+              },
+              "part": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "section": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "page",
+              "section"
+            ],
+            "type": "object"
+          },
           "properties": {
             "page": {
               "description": "The page file, such as index.html.",
@@ -39,7 +61,7 @@
               ]
             },
             "section": {
-              "description": "The section's label as the stop check names it; label#N, the Nth in source order, when two sections share a label.",
+              "description": "The section's label; label#N, the Nth in source order, when two sections share a label.",
               "type": "string"
             }
           },
@@ -47,7 +69,10 @@
             "page",
             "section"
           ],
-          "type": "object"
+          "type": [
+            "object",
+            "array"
+          ]
         },
         "drop": {
           "additionalProperties": {
@@ -73,7 +98,7 @@
               "null"
             ]
           },
-          "description": "Fields to write: name, purpose, audience, register, voice, direction; null clears one, each keeps 400 characters. register: 8+ words on the subject's own world, the sites its audience trusts, what they share and the genre's template to beat. direction: one sentence of 5+ words drawn from it.",
+          "description": "Fields to write: name, purpose, audience, register, voice, direction; null clears one, each keeps 400 characters.",
           "type": "object"
         },
         "site": {
@@ -81,7 +106,7 @@
           "type": "string"
         },
         "source": {
-          "description": "Only the window sets person; agents send agent, or leave it out.",
+          "description": "agent only; the person's words come from the window.",
           "enum": [
             "agent",
             "person"
@@ -114,7 +139,7 @@
       "readOnlyHint": true,
       "title": "Directions"
     },
-    "description": "Before a new site's pages, render three candidate first screens: one image each, 1440 beside 390, site images copied in, nothing written to the site. Pick one and save it with brief set direction.",
+    "description": "Render three candidate first screens: one image each, 1440 beside 390, site images copied in, nothing written to the site. Reports colour and structure distances between them.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -191,6 +216,79 @@
               },
               "name": {
                 "type": "string"
+              },
+              "visual": {
+                "properties": {
+                  "desktop": {
+                    "properties": {
+                      "dominant": {
+                        "description": "A colour as #rrggbb, then its share of the viewport.",
+                        "type": "array"
+                      },
+                      "edge_contact": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "high_chroma_share": {
+                        "type": "number"
+                      },
+                      "luminance": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "type": "array"
+                      },
+                      "surfaces": {
+                        "items": {
+                          "description": "A colour as #rrggbb, then its share of the viewport.",
+                          "type": "array"
+                        },
+                        "type": "array"
+                      },
+                      "vertical_seam": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "phone": {
+                    "properties": {
+                      "dominant": {
+                        "description": "A colour as #rrggbb, then its share of the viewport.",
+                        "type": "array"
+                      },
+                      "edge_contact": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "high_chroma_share": {
+                        "type": "number"
+                      },
+                      "luminance": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "type": "array"
+                      },
+                      "surfaces": {
+                        "items": {
+                          "description": "A colour as #rrggbb, then its share of the viewport.",
+                          "type": "array"
+                        },
+                        "type": "array"
+                      },
+                      "vertical_seam": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "type": "object"
               }
             },
             "required": [
@@ -203,8 +301,43 @@
           },
           "type": "array"
         },
+        "coverage": {
+          "enum": [
+            "raster_only"
+          ],
+          "type": "string"
+        },
         "next": {
           "type": "string"
+        },
+        "pairs": {
+          "items": {
+            "properties": {
+              "a": {
+                "type": "string"
+              },
+              "b": {
+                "type": "string"
+              },
+              "colour_distance": {
+                "type": "number"
+              },
+              "shared": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "structure_distance": {
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "rendered": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -218,10 +351,213 @@
     "annotations": {
       "destructiveHint": false,
       "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Direction"
+    },
+    "description": "Give the site a direction: ground (seed, tint) re-derives colours; ratio, density, corner, edge and tempo move axes; mode accept_authored keeps a first stylesheet as written. One Undo. Plans unless dry_run is false.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "base": {
+          "description": "type: body size in px.",
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "corner": {
+          "description": "shape: the site's usual corner in px.",
+          "maximum": 32,
+          "minimum": 0,
+          "type": "number"
+        },
+        "density": {
+          "description": "space: multiplier for every spacing value.",
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "digest": {
+          "description": "accept_authored needs it: the stylesheet's current SHA-256, the digest read or info gives for that file.",
+          "type": "string"
+        },
+        "dry_run": {
+          "default": true,
+          "description": "Plans unless false; false saves the plan as one undoable edit. Omitted or true plans without saving. False applies the change.",
+          "type": "boolean"
+        },
+        "easing": {
+          "description": "motion: gentle, snappy, calm, linear or bounce.",
+          "type": "string"
+        },
+        "edge": {
+          "description": "shape: box-shadow strength; 0 removes them.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "ground": {
+          "description": "The new page ground, #rrggbb.",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "type": "string"
+        },
+        "grouping": {
+          "description": "space: how much faster large gaps grow than small ones.",
+          "maximum": 2,
+          "minimum": 0.5,
+          "type": "number"
+        },
+        "mode": {
+          "description": "transform (default) re-derives colours and axes; accept_authored takes a first authored stylesheet into the design system as written, with its stylesheet and digest.",
+          "enum": [
+            "transform",
+            "accept_authored"
+          ],
+          "type": "string"
+        },
+        "operation_id": {
+          "description": "Retry id: 32 lower-case hex digits. Repeat it to retry after a lost reply.",
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$",
+          "type": "string"
+        },
+        "ratio": {
+          "description": "type: scale ratio as a number or a name such as perfect fourth.",
+          "type": "string"
+        },
+        "seat": {
+          "description": "shape, motion: first give boxes and interactive states a neutral rule to grade.",
+          "type": "boolean"
+        },
+        "seed": {
+          "description": "The new accent, #rrggbb; it goes with ground and is refused without one. Accents keep their colour when omitted.",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "type": "string"
+        },
+        "site": {
+          "description": "Site folder, one of those the server was started with.",
+          "type": "string"
+        },
+        "stylesheet": {
+          "description": "accept_authored needs it: the authored .css file's path in the site, such as styles.css.",
+          "type": "string"
+        },
+        "tempo": {
+          "description": "motion: the usual transition time in ms.",
+          "maximum": 800,
+          "minimum": 80,
+          "type": "number"
+        },
+        "tint": {
+          "description": "How much the neutrals take the seed's hue; 0 keeps them.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "site"
+      ],
+      "type": "object"
+    },
+    "name": "direction",
+    "outputSchema": {
+      "anyOf": [
+        {
+          "required": [
+            "receipt_id",
+            "files"
+          ]
+        },
+        {
+          "required": [
+            "response"
+          ]
+        },
+        {
+          "required": [
+            "status"
+          ]
+        }
+      ],
+      "properties": {
+        "commit_status": {
+          "enum": [
+            "applied",
+            "unchanged",
+            "not_applied",
+            "waiting_for_approval"
+          ]
+        },
+        "files": {
+          "items": {
+            "properties": {
+              "digest": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "path": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "fonts": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "not_declared": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "origin": {
+          "type": "string"
+        },
+        "palette": {
+          "type": "object"
+        },
+        "receipt_id": {
+          "type": "string"
+        },
+        "response": {
+          "properties": {
+            "plan_id": {
+              "type": "string"
+            },
+            "result": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "result"
+          ],
+          "type": "object"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false,
       "readOnlyHint": true,
       "title": "Guide"
     },
-    "description": "Expert notes for a kind of site: where its idea comes from, composition, images, type, what visitors expect and what looks generic. Weigh them; they are not steps. With no kind, lists the kinds. Read-only; takes no site.",
+    "description": "Optional reference notes for a kind of site: composition, images, type and what visitors expect. With no kind, lists the kinds. Read-only; takes no site.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -417,7 +753,7 @@
       "readOnlyHint": true,
       "title": "Look"
     },
-    "description": "See the subject in phone and desktop crops. Read hierarchy, style owners, failed checks and preserve targets in site_data. Edit with the selected element and its page sha256. Page through evidence with the revision.",
+    "description": "Phone and desktop crops of a selected element, with its hierarchy, style owners, failed checks and preserve targets in site_data. Gives the element number and page sha256 that edits take. A revision pages through the evidence.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -2513,7 +2849,7 @@
       "readOnlyHint": true,
       "title": "Render"
     },
-    "description": "Look at pages after each round of changes, at a phone and a desktop width, and judge them as the client would: render a page of a plain static site; returns the image, path and six proofs. Send all pages and widths in one call.",
+    "description": "Look at pages after each round of changes, at a phone and a desktop width, and judge them as the client would: render a page of a static site, or of dev_url; returns the image, path and six proofs. Send all pages and widths in one call.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -2524,6 +2860,10 @@
             "task",
             "last"
           ],
+          "type": "string"
+        },
+        "dev_url": {
+          "description": "The address of the site's own running dev server, such as http://127.0.0.1:5173/: the page comes from it instead of the folder. A framework site needs it; page is then a path such as /about.",
           "type": "string"
         },
         "full_page": {
@@ -2680,6 +3020,10 @@
             "type": "string"
           },
           "type": "array"
+        },
+        "dev_url": {
+          "description": "The address of the site's own running dev server, such as http://127.0.0.1:5173/: the page comes from it instead of the folder. A framework site needs it; page is then a path such as /about.",
+          "type": "string"
         },
         "page": {
           "description": "The page's path inside the site; index.html when left out.",
@@ -2997,7 +3341,8 @@
           "enum": [
             "applied",
             "unchanged",
-            "not_applied"
+            "not_applied",
+            "waiting_for_approval"
           ]
         },
         "files": {
@@ -3059,6 +3404,9 @@
           "items": {
             "additionalProperties": false,
             "properties": {
+              "base": {
+                "type": "string"
+              },
               "contents": {
                 "type": "string"
               },
@@ -3330,7 +3678,8 @@
           "enum": [
             "applied",
             "unchanged",
-            "not_applied"
+            "not_applied",
+            "waiting_for_approval"
           ]
         },
         "definition_edit": {
@@ -3467,7 +3816,8 @@
           "enum": [
             "applied",
             "unchanged",
-            "not_applied"
+            "not_applied",
+            "waiting_for_approval"
           ]
         },
         "definition_edit": {
@@ -4190,7 +4540,8 @@
           "enum": [
             "applied",
             "unchanged",
-            "not_applied"
+            "not_applied",
+            "waiting_for_approval"
           ]
         },
         "files": {
@@ -4328,7 +4679,8 @@
           "enum": [
             "applied",
             "unchanged",
-            "not_applied"
+            "not_applied",
+            "waiting_for_approval"
           ]
         },
         "files": {
@@ -4391,7 +4743,7 @@
           "type": "string"
         },
         "ops": {
-          "description": "Each item is the arguments of one tool plus op: text, attr, insert, move, delete or css_rules. insert takes as: \"$name\"; any op takes target: \"$name\" for that element. move takes before, after, first_child or last_child with a selector or $name.",
+          "description": "Each item is the arguments of one tool plus op: text, attr, insert, move, delete or css_rules. insert takes as: \"$name\"; any op takes target: \"$name\" for that element. move takes before, after, first_child or last_child with a selector or $name. An op with the digest you read before the batch names an element of that reading, wherever earlier ops moved it.",
           "items": {
             "properties": {
               "as": {
@@ -4586,7 +4938,8 @@
           "enum": [
             "applied",
             "unchanged",
-            "not_applied"
+            "not_applied",
+            "waiting_for_approval"
           ]
         },
         "files": {
@@ -4716,7 +5069,8 @@
           "enum": [
             "applied",
             "unchanged",
-            "not_applied"
+            "not_applied",
+            "waiting_for_approval"
           ]
         },
         "files": {
@@ -4827,7 +5181,8 @@
           "enum": [
             "applied",
             "unchanged",
-            "not_applied"
+            "not_applied",
+            "waiting_for_approval"
           ]
         },
         "files": {
@@ -4875,7 +5230,7 @@
       "readOnlyHint": true,
       "title": "Tokens"
     },
-    "description": "List every design token with type, value, alias target, base value through its alias chain, value per mode, file, uses and the locators style changes takes. Read it before editing tokens or CSS.",
+    "description": "List every design token with type, value, alias target, base value through its alias chain, value per mode, file, uses and the locators style changes takes.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -4930,7 +5285,7 @@
       "readOnlyHint": true,
       "title": "Fonts"
     },
-    "description": "List the font families the site uses, with its @font-face rules and font links. Read it before font_add or design font-assign.",
+    "description": "List the font families the site uses, with its @font-face rules and font links.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -4950,8 +5305,37 @@
         "bundled": {
           "items": {
             "properties": {
+              "category": {
+                "type": "string"
+              },
               "family": {
                 "type": "string"
+              },
+              "styles": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "subsets": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "variable": {
+                "type": "boolean"
+              },
+              "weights": {
+                "properties": {
+                  "max": {
+                    "type": "integer"
+                  },
+                  "min": {
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
               }
             },
             "type": "object"
@@ -4990,7 +5374,7 @@
       "readOnlyHint": false,
       "title": "Font add"
     },
-    "description": "Add a font to the site: google writes an @import, local an @font-face for a project file, bundled copies one of Velluma's open-licence families into fonts/. Read fonts first; plans unless dry_run is false.",
+    "description": "Add a font to the site: google writes an @import, local an @font-face for a project file, bundled copies one of Velluma's open-licence families into fonts/. Plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -5058,7 +5442,8 @@
           "enum": [
             "applied",
             "unchanged",
-            "not_applied"
+            "not_applied",
+            "waiting_for_approval"
           ]
         },
         "files": {
@@ -5184,7 +5569,8 @@
           "enum": [
             "applied",
             "unchanged",
-            "not_applied"
+            "not_applied",
+            "waiting_for_approval"
           ]
         },
         "files": {
@@ -5334,7 +5720,8 @@
           "enum": [
             "applied",
             "unchanged",
-            "not_applied"
+            "not_applied",
+            "waiting_for_approval"
           ]
         },
         "files": {
@@ -5469,7 +5856,8 @@
           "enum": [
             "applied",
             "unchanged",
-            "not_applied"
+            "not_applied",
+            "waiting_for_approval"
           ]
         },
         "files": {
@@ -5586,7 +5974,8 @@
           "enum": [
             "applied",
             "unchanged",
-            "not_applied"
+            "not_applied",
+            "waiting_for_approval"
           ]
         },
         "files": {
@@ -5816,7 +6205,8 @@
           "enum": [
             "applied",
             "unchanged",
-            "not_applied"
+            "not_applied",
+            "waiting_for_approval"
           ]
         },
         "files": {
@@ -5885,6 +6275,10 @@
           "description": "Receipt to take back, from history.",
           "type": "string"
         },
+        "since": {
+          "description": "The position of the History entry you read; refused as UNDO_HISTORY_MOVED when another origin changed the history after it.",
+          "type": "string"
+        },
         "site": {
           "description": "Site folder, one of those the server was started with.",
           "type": "string"
@@ -5915,7 +6309,8 @@
           "enum": [
             "applied",
             "unchanged",
-            "not_applied"
+            "not_applied",
+            "waiting_for_approval"
           ]
         },
         "files": {
@@ -6015,7 +6410,8 @@
           "enum": [
             "applied",
             "unchanged",
-            "not_applied"
+            "not_applied",
+            "waiting_for_approval"
           ]
         },
         "files": {
