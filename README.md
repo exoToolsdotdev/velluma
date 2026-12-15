@@ -19,6 +19,8 @@ https://velluma.exotools.dev.
 
 ## Install the Linux beta
 
+On macOS or Windows, join the Velluma Web waitlist (€9/month founding lock) at https://velluma.exotools.dev/web; native Windows desktop is in progress.
+
 ```sh
 curl -fsSL https://exotools.dev/velluma/install.sh | sh
 ```
