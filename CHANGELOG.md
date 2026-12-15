@@ -5,6 +5,45 @@ Semantic Versioning 2.0.0; the command schema keeps its own major version in its
 
 ## [Unreleased]
 
+## [0.1.0-rc.4] - 2026-12-15
+
+Release builds for this candidate remain Linux x86_64; Windows desktop porting Wave 1 core groundwork is included in
+source, ahead of a runnable Windows preview build in later candidates.
+
+### Changed
+
+- The command schema is captured from Velluma 0.1.0-rc.4.
+- Platform file operations, handle-relative opens, locks, private permissions, and atomic replacements sit behind the
+  cross-platform `os` seam with initial Windows bindings (`velluma-win-os`), preparing for Windows desktop builds while
+  keeping Linux behaviour intact.
+
+### Fixed
+
+- Confines `font_add` local file reads beneath the site root with uniform refusal handling, guards ACP Landlock install
+  prefixes against shared system and home directories, and blocks `.velluma` reads and writes through the client file
+  API.
+- Fixes post-Undo and post-Redo races in the desktop shell: prevents edits and Extract from sending stale source digests
+  or shifted element ordinals while a step or queued write settles, queues Add clicks during a step refresh, and keeps
+  shortcuts such as `Ctrl+G` responsive once the source reloads.
+- Chains `history::Log::standing` across Undo and Redo so overlapping undos are refused and name their blocker, and
+  serializes desktop and hosted agent batch accept and undo receipt checks (`409 batch_changed`) without closing the
+  active turn on a refusal.
+- Hardens Qt and CEF teardown against use-after-free if CEF does not stop cleanly, retries `flock` on `EINTR`, and
+  opens retained look files non-blocking with `NOFOLLOW`.
+- Replaces ad-hoc HTML scanning with a shared tag scanner across `<style>`, `<link>`, `<script>`, `<body>`, and hosted
+  badges; fixes `@namespace` UTF-8 and comment scanning, `@import url(...)` resolution, and CSS cascade shorthand
+  ownership parity with the live DOM inspector.
+- Aligns Direct and Batch MCP `after` failure fate reporting, `commit_sealed` Preview-First approval when the window is
+  open, and `accept_edits` preservation counts.
+- Fixes fractional zoom picker crashes, canvas guide positioning and contrast, zoom-scaled vertical spacing labels,
+  multiline `<br>` caret placement, stale metadata and colour palette saves, multi-object scene stop editing, swatch
+  viewport clamping, and easing cancel and revert handling.
+- Hardens Velluma Web: injects the preview bridge after leading XML processing instructions and doctype preambles,
+  preserves `/__p/<token>` and `/s/<slug>` prefixes on directory redirects, resolves uploads through opaque
+  `.velluma-upload/` tokens without leaking server paths, rejects unportable and case- or prefix-colliding ZIP import
+  entries, resolves missing `--surround` and `--surface` tokens, and preserves guest sandboxes on full accounts without
+  blocking plain `/login`.
+
 ## [0.1.0-rc.3] - 2026-12-14
 
 ### Added
