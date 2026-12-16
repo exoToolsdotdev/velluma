@@ -6276,7 +6276,7 @@
           "type": "string"
         },
         "since": {
-          "description": "The position of the History entry you read; refused as UNDO_HISTORY_MOVED when another origin changed the history after it.",
+          "description": "The position of the History entry you read; refused as UNDO_HISTORY_MOVED when anything was saved after it, an undo or redo included.",
           "type": "string"
         },
         "site": {

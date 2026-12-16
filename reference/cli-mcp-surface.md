@@ -177,7 +177,7 @@ Keep their own default, because each writes one file: create page, page duplicat
 | `velluma scene add --page F --where SELECTOR --name N --object O` | plan, stage, commit unless `--dry-run` | experimental: the plan, or the receipt id; a lit, animated three.js object in a canvas on an HTML page, with the vendored module copied once and a module generated from the parameters (`--colour`, `--metalness`, `--roughness`, `--wireframe`, `--shading`, `--light`, `--distance`, `--angle`, `--motion`, `--aspect`, `--max-height`, `--background`, `--label`), as one file transaction |
 | `velluma scene set --page F --name N` | plan, stage, commit unless `--dry-run` | experimental: the plan, or the receipt id; changes the parameters named, the others keep their values |
 | `velluma scene remove --page F --name N` | plan, stage, commit unless `--dry-run` | experimental: the plan, or the receipt id; takes out the canvas, script and module, and the vendored module when it was the last scene |
-| `velluma scene show --name N` | query | experimental: what plays the scene, its objects with the numbers `--node` takes and its keys with those `--key` takes |
+| `velluma scene show --name N` | query | experimental: what plays the scene, its objects and its keys, with the numbers the other scene verbs take as `--node` and `--key`; a scene made with `scene add --object` shows its settings |
 | `velluma scene stage --name N --page F --where SELECTOR` | plan, stage, commit unless `--dry-run` | experimental: the plan, or the receipt id; a glTF scene in `scenes/<name>.gltf` with its geometry beside it in `scenes/<name>.<8 hex>.bin`, a canvas on the page and Velluma's scene runtime copied once (`--shape`, `--label`, `--place`); MCP `scene_set` with `action` `stage` |
 | `velluma scene import --name N --file F` | plan, stage, commit unless `--dry-run` | experimental: the plan, or the receipt id; a `.glb` or `.gltf` checked by Velluma's validator and merged into the scene as a node, its geometry in its own `.bin` (`--node-name`, `--translation`, `--scale`); with no `--scale` the model is fitted to the stage beside what it holds and the receipt names the scale; a model over the 8 MiB site read limit is refused before anything is written; a camera still on its automatic framing follows the new node in the same change |
 | `velluma scene shape --name N --shape S` | plan, stage, commit unless `--dry-run` | experimental: the plan, or the receipt id; a primitive node (box, sphere, plane or torus) |
@@ -199,7 +199,7 @@ Keep their own default, because each writes one file: create page, page duplicat
 | `velluma license status`, `activate`, `check`, `deactivate` | query or license change | the license state; `deactivate --local` asks for `--yes` unless stdin is a terminal |
 | `velluma license trial [--yes]` | kept for older scripts | during the free beta, that no key or trial is needed |
 | `velluma logs` | local diagnostics | recent events and their operation IDs; MCP `logs` reads the same rows (`level`, `since`, `lines`; at most 200 rows and 16000 bytes), read-only |
-| `velluma update check` or `velluma update install` | query or install | the update check, or the install result |
+| `velluma update check` or `velluma update install` | query or install | the update check, or the install result; with `--json` one line with `installed`, `latest` and `update_available` |
 | `velluma plugin install PATH [--yes]` | no release runs plugins yet: it needs the plugin host of a source build. Install into the app's data folder by hash; without `--yes` it only lists the capabilities asked for, each in plain words with its reason | the manifest and its capabilities (no MCP tool: granting a plugin is a person's act) |
 | `velluma plugin list` | query | the installed plugins and their capabilities (MCP `plugin_list`) |
 | `velluma plugin remove ID` | delete the plugin's install folder only | the removed id (no MCP tool) |
@@ -326,7 +326,7 @@ utilities and page scripts.
 per width in the render window's request context. The script only reads layout
 and computed style; the caller supplies a CSS selector as data and never code. `check` reads the source findings
 (`MISSING_ALT`, `MISSING_TITLE`, `MISSING_DESCRIPTION`, `MISSING_LANG`, `EMPTY_LINK`, `EMPTY_SLOT`, `OFF_SCALE`,
-`MISSING_SOCIAL_PREVIEW`, `MISSING_ICON`, `PHONE_NOT_LINKED`, `ADDRESS_NOT_LINKED`, `NO_CURRENT_PAGE`, `COUNT_MISMATCH`, `REVEAL_HIDES_CONTENT`, `FORM_NO_DESTINATION`) without the
+`MISSING_SOCIAL_PREVIEW`, `MISSING_ICON`, `PHONE_NOT_LINKED`, `ADDRESS_NOT_LINKED`, `NO_CURRENT_PAGE`, `COUNT_MISMATCH`, `REVEAL_HIDES_CONTENT`, `FORM_NO_DESTINATION`, `IMPORT_IGNORED`) without the
 browser and adds `OVERFLOW_X`, `TEXT_CONTRAST`, `TAP_TARGET`, `SPLIT_TOKEN` (a phone number, time, price or house
 number broken across lines), `ORPHAN_WORD` (one short word alone on a heading's last line), `TEXT_OVERLAP` (a
 positioned decoration drawn over text), `NAV_HIDDEN` (navigation with no visible link or menu control), `DEFAULT_FONT` (no
@@ -340,7 +340,8 @@ first number. `PHONE_NOT_LINKED` (warn) is a run of at least eight digits outsid
 `2026-11-07` matches too. `MISSING_SOCIAL_PREVIEW` (warn) lists each of `og:title`, `og:description` and `og:image` that
 is missing or empty in `<head>`. `FORM_NO_DESTINATION` (warn) is a `<form method="post">` on an HTML page whose `action` is missing, empty or `#`, so
 sending it reloads the page; a form handed to a script or library (`onsubmit`, htmx, Alpine, Vue, Livewire), to the
-host (`netlify`) or to a button's `formaction` is left out. `MISSING_ICON` (info) finds no `<link>` in `<head>` whose `rel` contains `icon`.
+host (`netlify`) or to a button's `formaction` is left out. `IMPORT_IGNORED` (warn) names an `@import` that
+follows a style rule, which browsers skip. `MISSING_ICON` (info) finds no `<link>` in `<head>` whose `rel` contains `icon`.
 `ADDRESS_NOT_LINKED` (info) names the first text with a house number beside a street word and a 4 or 5 digit postcode
 after it, outside an `<a>`. `NO_CURRENT_PAGE` (info) needs a `nav` of two or more links with none marked
 `aria-current="page"`, and one link naming this page by its path, file name or folder. `COUNT_MISMATCH` (warn) has one row

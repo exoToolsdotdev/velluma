@@ -5,6 +5,38 @@ Semantic Versioning 2.0.0; the command schema keeps its own major version in its
 
 ## [Unreleased]
 
+## [0.1.0-rc.5] - 2026-12-16
+
+Release builds for this candidate remain Linux x86_64; Windows desktop porting Waves W2 and W4 (platform OS, IPC,
+process, and pointer-file update layout) are included in source and checked in CI, ahead of runnable Windows desktop
+builds and native VM verification in later candidates.
+
+### Added
+
+- Rebuilds `--tools direct` as a low-token visual co-processor: stitched full-page desktop and mobile composite contact
+  sheets per changed page, ~300–600 B compact summaries, server-side session auto-diff watermarks, and on-demand 1:1
+  region zoom via `view` (`select` + `want: ["image"]`) backed by optional `observe.height`.
+- Adds zero-extra-navigation Chromium design-critic diagnostics for SVG label clipping and overlap, suspected system
+  font fallback, cramped 375–390 px phone-table cells, un-cued inner horizontal scroll, and advisory rhythm notices.
+- Adds atomic search/replace `edits` alongside whole-file `contents` in Direct `write`, guarded by semantic invariants
+  (prices, hours, addresses, links, contacts, headings, and assets) instead of English stopword word-drop blocks.
+- Adds Windows Wave W2 OS, IPC, and process seams (Named Pipes, Job Objects, owner-only security) and Wave W4
+  single-atomic-commit pointer-file update layout (`current.txt` and per-version folders) in the platform layer,
+  checked against `x86_64-pc-windows-msvc` in CI.
+
+### Changed
+
+- The command schema is captured from Velluma 0.1.0-rc.5 (adds optional `height` on `observe` in `all.tools.json`).
+- Trims Direct Turn-1 tool schemas and skill instructions, infers `want: ["computed"]` when `select` is provided, and
+  exposes continuation handles (`next`, `check_next`) in compact text and `write.after`.
+
+### Fixed
+
+- Falls back cleanly to `authored:<value>` or `<status>` in Direct computed summaries when an interaction state query
+  (such as `:focus`) has no computed value.
+- Fixes desktop editor, parser, MCP surface, and Velluma Web regressions discovered during `0.1.0-rc.4` QA and
+  review (including post-Undo queued style edits, no-cookie recovery guidance, and HTML preamble injection).
+
 ## [0.1.0-rc.4] - 2026-12-15
 
 Release builds for this candidate remain Linux x86_64; Windows desktop porting Wave 1 core groundwork is included in

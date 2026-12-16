@@ -1,16 +1,15 @@
 ---
 name: website-build
-description: Optional craft references for a new website or a redesign made with Velluma. Load only when the person asks for design guidance or references.
+description: Optional craft references for a new website or redesign with Velluma.
 ---
 
 # Website craft references
 
-Velluma's tools write and change site files as guarded, undoable edits, and `render` shows a page with its measured defects. How you work is your call; nothing here is a required step.
+Use `write` (`contents` or `edits`) with `after: {widths: [390, 1280], want: ["image", "check"]}` to save and inspect full-page desktop+mobile composites and design-critic checks in one Undo.
 
-Read a reference when it helps:
-
-- [references/composition.md](references/composition.md): first screen, layout signature, rhythm, navigation, phone order, measure and motion.
-- [references/copy.md](references/copy.md): writing page text from the brief's facts, in the visitor's words.
-- [references/finish.md](references/finish.md): what visitors and search expect on every page, such as title, description, favicon, headings and focus.
-- [references/generic.md](references/generic.md): the safe defaults that make unrelated sites look alike, and a test for them.
-- [references/images.md](references/images.md): choosing, cropping and sizing photos, and drawing in inline SVG when there are none.
+References when needed:
+- [references/composition.md](references/composition.md): first screen, rhythm, phone order, motion.
+- [references/copy.md](references/copy.md): brief facts in the visitor's words.
+- [references/finish.md](references/finish.md): metadata, headings, focus.
+- [references/generic.md](references/generic.md): avoiding generic templates.
+- [references/images.md](references/images.md): photos and clean inline SVG.

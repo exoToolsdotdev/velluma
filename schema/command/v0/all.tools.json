@@ -6747,7 +6747,7 @@
           "type": "string"
         },
         "since": {
-          "description": "The position of the History entry you read; refused as UNDO_HISTORY_MOVED when another origin changed the history after it.",
+          "description": "The position of the History entry you read; refused as UNDO_HISTORY_MOVED when anything was saved after it, an undo or redo included.",
           "type": "string"
         },
         "site": {
@@ -7274,6 +7274,11 @@
         "file": {
           "description": "With element: the page the element is in.",
           "type": "string"
+        },
+        "height": {
+          "description": "Viewport height in CSS pixels.",
+          "minimum": 1,
+          "type": "integer"
         },
         "page": {
           "description": "The page's path inside the site; index.html when left out.",
