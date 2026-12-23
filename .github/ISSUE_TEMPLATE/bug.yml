@@ -7,14 +7,14 @@ body:
     attributes:
       label: Velluma version
       description: The output of `velluma --version`.
-      placeholder: velluma 0.1.0-beta.2
+      placeholder: velluma 0.1.0-rc.10
     validations:
       required: true
   - type: input
     id: system
     attributes:
-      label: Distribution
-      placeholder: Fedora 43, GNOME, Wayland
+      label: System
+      placeholder: Windows 11, or Fedora 43 with GNOME on Wayland
     validations:
       required: true
   - type: textarea

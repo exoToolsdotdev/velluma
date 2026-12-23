@@ -1,0 +1,385 @@
+[
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Search"
+    },
+    "description": "List view/edit tool names, effects and examples; no site scan.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "cursor": {
+          "description": "Next page cursor.",
+          "type": "string"
+        },
+        "detail": {
+          "description": "brief or schema.",
+          "enum": [
+            "brief",
+            "schema"
+          ],
+          "type": "string"
+        },
+        "query": {
+          "description": "Task keywords.",
+          "type": "string"
+        },
+        "tools": {
+          "description": "Exact tool names.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "name": "search"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": true,
+      "readOnlyHint": true,
+      "title": "View"
+    },
+    "description": "Read or render site. Pass pages (full-page composite + design-critic, auto-diffed), select (computed or 1:1 crop with image), tool+arguments, or handle+cursor.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "description": "Input for tool.",
+          "type": "object"
+        },
+        "codes": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "cursor": {
+          "description": "Continuation page cursor.",
+          "type": "string"
+        },
+        "detail": {
+          "description": "summary (auto-diff) or full.",
+          "enum": [
+            "summary",
+            "full"
+          ],
+          "type": "string"
+        },
+        "handle": {
+          "description": "Continuation handle from next/check_next.",
+          "type": "string"
+        },
+        "pages": {
+          "description": "Pages, e.g. [\"index.html\"].",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "properties": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "select": {
+          "description": "CSS selector (implies computed; +want:[\"image\"] for 1:1 crop).",
+          "type": "string"
+        },
+        "site": {
+          "type": "string"
+        },
+        "states": {
+          "description": "States e.g. [\"hover\", \"focus\", \"open\"].",
+          "maxItems": 3,
+          "type": "array"
+        },
+        "tool": {
+          "description": "Named read from search.",
+          "type": "string"
+        },
+        "want": {
+          "items": {
+            "enum": [
+              "image",
+              "check",
+              "computed",
+              "source"
+            ],
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "widths": {
+          "description": "CSS widths, e.g. [390, 1280].",
+          "items": {
+            "maximum": 3840,
+            "minimum": 320,
+            "type": "integer"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "name": "view"
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Edit"
+    },
+    "description": "Run one typed edit from search in one Undo.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "description": "Tool input without site/dry_run.",
+          "type": "object"
+        },
+        "operation_id": {
+          "description": "32-hex retry id.",
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$",
+          "type": "string"
+        },
+        "preview": {
+          "description": "Plan only.",
+          "type": "boolean"
+        },
+        "site": {
+          "type": "string"
+        },
+        "tool": {
+          "description": "Edit name from search.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool",
+        "arguments"
+      ],
+      "type": "object"
+    },
+    "name": "edit"
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Write"
+    },
+    "description": "Write one file with path and contents or use files for whole files and exact edits in one Undo. On a new site send only index.html and its styles; the other pages open after you see and rework that draft. HTML rewrites guard links, assets, contacts, prices and hours. Optional after shows the result. If it fails, the write still stands.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "after": {
+          "additionalProperties": false,
+          "description": "Optional: observe after commit (full-page composite + check/critic).",
+          "properties": {
+            "codes": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "detail": {
+              "enum": [
+                "summary",
+                "full"
+              ],
+              "type": "string"
+            },
+            "pages": {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "properties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "select": {
+              "type": "string"
+            },
+            "states": {
+              "maxItems": 3,
+              "type": "array"
+            },
+            "want": {
+              "items": {
+                "enum": [
+                  "image",
+                  "check",
+                  "computed",
+                  "source"
+                ],
+                "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true
+            },
+            "widths": {
+              "items": {
+                "maximum": 3840,
+                "minimum": 320,
+                "type": "integer"
+              },
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "contents": {
+          "type": "string"
+        },
+        "drops": {
+          "description": "Authorized invariant removals.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "files": {
+          "items": {
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "required": [
+                  "contents"
+                ]
+              },
+              {
+                "required": [
+                  "edits"
+                ]
+              }
+            ],
+            "properties": {
+              "contents": {
+                "description": "Whole file.",
+                "type": "string"
+              },
+              "edits": {
+                "description": "Atomic exact replacements.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "all": {
+                      "type": "boolean"
+                    },
+                    "new": {
+                      "type": "string"
+                    },
+                    "old": {
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "old",
+                    "new"
+                  ],
+                  "type": "object"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "expected_sha256": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "path": {
+                "description": "Site-relative path.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "look": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3,
+          "type": "array"
+        },
+        "operation_id": {
+          "description": "32-hex retry id.",
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$",
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "preview": {
+          "type": "boolean"
+        },
+        "site": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "write"
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Undo"
+    },
+    "description": "Reverse one agent change by receipt_id or last: true.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "expected_head": {
+          "type": "string"
+        },
+        "last": {
+          "const": true,
+          "type": "boolean"
+        },
+        "operation_id": {
+          "description": "32-hex retry id.",
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$",
+          "type": "string"
+        },
+        "receipt_id": {
+          "type": "string"
+        },
+        "site": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "undo"
+  }
+]

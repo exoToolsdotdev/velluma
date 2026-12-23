@@ -75,7 +75,7 @@
       "readOnlyHint": true,
       "title": "Links"
     },
-    "description": "List the links of one file, or of every page, with the element numbers link_set takes; with broken, the addresses that lead nowhere.",
+    "description": "List the links of one file, or of every page; with broken, the addresses that lead nowhere. Gives the element numbers link_set takes.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -106,7 +106,7 @@
       "readOnlyHint": true,
       "title": "Repeated"
     },
-    "description": "List the shared fragments of the plain HTML pages, with the pages that hold each and the element numbers repeated_edit takes.",
+    "description": "List the shared fragments of the plain HTML pages, with the pages that hold each. Gives the element numbers repeated_edit takes.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -885,12 +885,12 @@
       "readOnlyHint": true,
       "title": "Find elements"
     },
-    "description": "List an HTML, JSX, TSX, Astro, Vue, Svelte or Markdown file's elements with their numbers and its digest; call it first. HTML takes kind, select, text, limit, after, and answers total, returned and next.",
+    "description": "List an HTML, JSX, TSX, Astro, Vue, Svelte or Markdown file's elements with their numbers and its digest; call it first. Takes kind, select, text, limit, after, and answers total, returned and next; Markdown takes none of them.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
         "after": {
-          "description": "HTML only: the next handle of the previous answer, with the same filters.",
+          "description": "The next handle of the previous answer, with the same filters.",
           "type": "string"
         },
         "file": {
@@ -898,7 +898,7 @@
           "type": "string"
         },
         "kind": {
-          "description": "HTML only: keep one kind of element.",
+          "description": "Keep one kind of element.",
           "enum": [
             "heading",
             "text",
@@ -911,12 +911,12 @@
           "type": "string"
         },
         "limit": {
-          "description": "HTML only: the most elements to return; default all.",
+          "description": "The most elements to return; default all.",
           "minimum": 1,
           "type": "integer"
         },
         "select": {
-          "description": "HTML only: keep the elements a CSS selector matches.",
+          "description": "Keep the elements a CSS selector matches.",
           "type": "string"
         },
         "site": {
@@ -924,7 +924,7 @@
           "type": "string"
         },
         "text": {
-          "description": "HTML only: keep the elements whose text holds this, ignoring case.",
+          "description": "Keep the elements whose text holds this, ignoring case.",
           "type": "string"
         }
       },
@@ -2377,7 +2377,7 @@
           "type": "array"
         },
         "element": {
-          "description": "The selected element number from look or its element listing. HTML with new_class adds that class and its rule; components get a class and a rule.",
+          "description": "The selected element number from look or its element listing. HTML with new_class adds that class and its rule. Otherwise the value goes to the rule that sets it now, or to a class of the element: a utility on a Tailwind site. A rule that styles more elements is saved too, and the answer opens with how many.",
           "minimum": 1,
           "type": "integer"
         },
@@ -3291,6 +3291,10 @@
           "description": "colour: the colour to replace, when the brand colour is not found by name.",
           "type": "string"
         },
+        "ground": {
+          "description": "colour, with scope: the part's new background; its text, accents and borders are solved to stay legible on it.",
+          "type": "string"
+        },
         "grouping": {
           "description": "space: how much faster large gaps grow than small ones; 1 keeps them together.",
           "maximum": 2,
@@ -3339,6 +3343,10 @@
           "minimum": 0,
           "type": "number"
         },
+        "scope": {
+          "description": "colour: one part of the site instead of all of it, surface:NAME such as surface:inverse or selector:CSS such as selector:#hero. The part gets one layer on the look stack; the rest stays as it is.",
+          "type": "string"
+        },
         "seat": {
           "description": "shape, motion: first give boxes or interactive states a neutral rule to grade.",
           "type": "boolean"
@@ -3371,6 +3379,12 @@
         "text": {
           "description": "type: body font from the bundled set.",
           "type": "string"
+        },
+        "tint": {
+          "description": "colour, with scope: how much the part's neutrals take the accent's hue.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
         }
       },
       "required": [
@@ -5722,6 +5736,914 @@
       "destructiveHint": false,
       "openWorldHint": false,
       "readOnlyHint": true,
+      "title": "Seo check"
+    },
+    "description": "Read each page's head fields, robots directives, alternates, JSON-LD, social image and headings, whether each is editable and why not, values pages share, robots.txt, sitemap.xml, llms.txt and search findings. `file` narrows to one page.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "description": "A page, relative to the site root.",
+          "type": "string"
+        },
+        "site": {
+          "description": "Site folder, one of those the server was started with.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "site"
+      ],
+      "type": "object"
+    },
+    "name": "seo_check"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Seo set"
+    },
+    "description": "Set or remove head fields on one page (`file`, `digest`, `fields`) or several (`pages`) as one undoable change; null removes. Refuses read-only heads and computed or doubled fields. Plans unless dry_run is false.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "description": "Digest of the page as `seo_check` read it.",
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "dry_run": {
+          "default": true,
+          "description": "Plans unless false; false saves the plan as one undoable edit. Omitted or true plans without saving. False applies the change.",
+          "type": "boolean"
+        },
+        "fields": {
+          "additionalProperties": false,
+          "description": "Field to value, such as {\"title\":\"About\",\"robots\":\"noindex, follow\"}; null removes the tag.",
+          "minProperties": 1,
+          "properties": {
+            "author": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "bingbot": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "canonical": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "google-site-verification": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "googlebot": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "keywords": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "lang": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "msvalidate.01": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "og:description": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "og:image": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "og:image:alt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "og:image:height": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "og:image:width": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "og:locale": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "og:site_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "og:title": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "og:type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "og:url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "p:domain_verify": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "rating": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "referrer": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "robots": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "theme-color": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "title": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "twitter:card": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "twitter:creator": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "twitter:description": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "twitter:image": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "twitter:image:alt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "twitter:site": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "twitter:title": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "yandex-verification": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "file": {
+          "description": "A page, relative to the site root.",
+          "type": "string"
+        },
+        "operation_id": {
+          "description": "Retry id: 32 lower-case hex digits. Repeat it to retry after a lost reply.",
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$",
+          "type": "string"
+        },
+        "pages": {
+          "description": "One entry per page: {\"file\", \"digest\", \"fields\"}, all applied as one change.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "digest": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "fields": {
+                "additionalProperties": false,
+                "description": "Field to value; null removes the tag.",
+                "minProperties": 1,
+                "properties": {
+                  "author": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "bingbot": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "canonical": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "google-site-verification": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "googlebot": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "keywords": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "lang": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "msvalidate.01": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "og:description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "og:image": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "og:image:alt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "og:image:height": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "og:image:width": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "og:locale": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "og:site_name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "og:title": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "og:type": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "og:url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "p:domain_verify": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "rating": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "referrer": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "robots": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "theme-color": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "title": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "twitter:card": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "twitter:creator": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "twitter:description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "twitter:image": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "twitter:image:alt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "twitter:site": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "twitter:title": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "yandex-verification": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "file": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file",
+              "digest",
+              "fields"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "site": {
+          "description": "Site folder, one of those the server was started with.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "site"
+      ],
+      "type": "object"
+    },
+    "name": "seo_set"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Seo jsonld"
+    },
+    "description": "Add, replace or remove one JSON-LD block in a page head, from a preset such as Organization, Event or BreadcrumbList, or raw JSON. Refuses JSON that is not strict and a body holding `</script` or `<!--`. Plans unless dry_run is false.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "description": "Digest of the page as `seo_check` read it.",
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "dry_run": {
+          "default": true,
+          "description": "Plans unless false; false saves the plan as one undoable edit. Omitted or true plans without saving. False applies the change.",
+          "type": "boolean"
+        },
+        "edit": {
+          "additionalProperties": false,
+          "description": "{\"action\": \"add\" | \"replace\" | \"remove\", \"index\" for replace and remove, and \"preset\" or \"json\" for add and replace}. A BreadcrumbList preset lists \"items\" of {name, url}; a FAQPage preset, of {question, answer}.",
+          "properties": {
+            "action": {
+              "enum": [
+                "add",
+                "replace",
+                "remove"
+              ],
+              "type": "string"
+            },
+            "index": {
+              "description": "The block, from 0 in source order, for replace and remove.",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "json": {
+              "description": "The body as strict JSON.",
+              "type": "string"
+            },
+            "preset": {
+              "additionalProperties": false,
+              "properties": {
+                "items": {
+                  "items": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "properties": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "type": {
+                  "enum": [
+                    "Organization",
+                    "LocalBusiness",
+                    "Article",
+                    "Product",
+                    "WebSite",
+                    "WebPage",
+                    "BreadcrumbList",
+                    "FAQPage",
+                    "Event",
+                    "Person",
+                    "SoftwareApplication"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "type": "object"
+        },
+        "file": {
+          "description": "A page, relative to the site root.",
+          "type": "string"
+        },
+        "operation_id": {
+          "description": "Retry id: 32 lower-case hex digits. Repeat it to retry after a lost reply.",
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$",
+          "type": "string"
+        },
+        "site": {
+          "description": "Site folder, one of those the server was started with.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "site",
+        "file",
+        "digest",
+        "edit"
+      ],
+      "type": "object"
+    },
+    "name": "seo_jsonld"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Seo links"
+    },
+    "description": "Replace a page's hreflang alternates, its feed links, or both, as one undoable change; kept rows keep their bytes. Refuses a language Google does not read, a relative address and a head a component writes to. Plans unless dry_run is false.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "description": "Digest of the page as `seo_check` read it.",
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "dry_run": {
+          "default": true,
+          "description": "Plans unless false; false saves the plan as one undoable edit. Omitted or true plans without saving. False applies the change.",
+          "type": "boolean"
+        },
+        "feeds": {
+          "description": "Every feed the page should name, as [{\"format\": \"rss\" | \"atom\", \"title\": \"News\", \"href\": \"/feed.xml\"}]; [] removes them all.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "format": {
+                "enum": [
+                  "rss",
+                  "atom"
+                ],
+                "type": "string"
+              },
+              "href": {
+                "type": "string"
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "format",
+              "href"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "file": {
+          "description": "A page, relative to the site root.",
+          "type": "string"
+        },
+        "hreflang": {
+          "description": "Every language the page should name, as [{\"hreflang\": \"de\", \"href\": \"https://example.com/de/\"}]; x-default names the fallback page; [] removes them all.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "href": {
+                "type": "string"
+              },
+              "hreflang": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "hreflang",
+              "href"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "operation_id": {
+          "description": "Retry id: 32 lower-case hex digits. Repeat it to retry after a lost reply.",
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$",
+          "type": "string"
+        },
+        "site": {
+          "description": "Site folder, one of those the server was started with.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "site",
+        "file",
+        "digest"
+      ],
+      "type": "object"
+    },
+    "name": "seo_links"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Seo robots"
+    },
+    "description": "Write robots.txt in the served root: a crawler preset or crawler groups (leading comments and Sitemap: lines kept), the Sitemap: lines, or the whole text. Omit digest when there is no robots.txt. Plans unless dry_run is false.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "description": "Digest of robots.txt as `seo_check` read it; omitted when it does not exist.",
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "dry_run": {
+          "default": true,
+          "description": "Plans unless false; false saves the plan as one undoable edit. Omitted or true plans without saving. False applies the change.",
+          "type": "boolean"
+        },
+        "groups": {
+          "description": "The crawler groups, as [{\"agents\": [\"Bingbot\"], \"rules\": [{\"disallow\": \"/private/\"}], \"crawl_delay\": \"10\"}]. Google ignores Crawl-delay.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "agents": {
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "crawl_delay": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "rules": {
+                "items": {
+                  "additionalProperties": false,
+                  "maxProperties": 1,
+                  "minProperties": 1,
+                  "properties": {
+                    "allow": {
+                      "type": "string"
+                    },
+                    "disallow": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "agents",
+              "rules"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "operation_id": {
+          "description": "Retry id: 32 lower-case hex digits. Repeat it to retry after a lost reply.",
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$",
+          "type": "string"
+        },
+        "preset": {
+          "description": "`open`; `search_not_training`: search and answer-engine crawlers allowed, GPTBot disallowed; `strict_ai_opt_out`: also ClaudeBot, Google-Extended, CCBot, Applebot-Extended and Bytespider disallowed; `block_all`.",
+          "enum": [
+            "open",
+            "search_not_training",
+            "strict_ai_opt_out",
+            "block_all"
+          ],
+          "type": "string"
+        },
+        "site": {
+          "description": "Site folder, one of those the server was started with.",
+          "type": "string"
+        },
+        "sitemap": {
+          "description": "Absolute sitemap address for the `Sitemap:` line.",
+          "type": "string"
+        },
+        "sitemaps": {
+          "description": "Every `Sitemap:` address, in order; [] removes them.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "text": {
+          "description": "The whole file.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "site"
+      ],
+      "type": "object"
+    },
+    "name": "seo_robots"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Seo sitemap"
+    },
+    "description": "Regenerate sitemap.xml in the served root from the site's pages, leaving out noindex, canonical-elsewhere and dynamic routes; the plan lists URLs added, dropped and skipped. Plans unless dry_run is false.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "description": "Digest of sitemap.xml as `seo_check` read it; omitted when it does not exist.",
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "dry_run": {
+          "default": true,
+          "description": "Plans unless false; false saves the plan as one undoable edit. Omitted or true plans without saving. False applies the change.",
+          "type": "boolean"
+        },
+        "operation_id": {
+          "description": "Retry id: 32 lower-case hex digits. Repeat it to retry after a lost reply.",
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$",
+          "type": "string"
+        },
+        "origin": {
+          "description": "The site's address, such as https://example.com; `seo_check` offers the one the site's files prove.",
+          "type": "string"
+        },
+        "site": {
+          "description": "Site folder, one of those the server was started with.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "site",
+        "origin"
+      ],
+      "type": "object"
+    },
+    "name": "seo_sitemap"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Seo llms"
+    },
+    "description": "Write llms.txt in the served root: from the site at `origin` (its name, home description and every page sitemap.xml would list), or the whole `text`. Omit digest when there is none. Plans unless dry_run is false.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "description": "Digest of llms.txt as `seo_check` read it; omitted when it does not exist.",
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "dry_run": {
+          "default": true,
+          "description": "Plans unless false; false saves the plan as one undoable edit. Omitted or true plans without saving. False applies the change.",
+          "type": "boolean"
+        },
+        "operation_id": {
+          "description": "Retry id: 32 lower-case hex digits. Repeat it to retry after a lost reply.",
+          "pattern": "^(?!0{32}$)[0-9a-f]{32}$",
+          "type": "string"
+        },
+        "origin": {
+          "description": "The site's address every link starts with, such as https://example.com; `seo_check` offers the one the site's files prove.",
+          "type": "string"
+        },
+        "site": {
+          "description": "Site folder, one of those the server was started with.",
+          "type": "string"
+        },
+        "text": {
+          "description": "The whole file.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "site"
+      ],
+      "type": "object"
+    },
+    "name": "seo_llms"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": true,
       "title": "Surfaces"
     },
     "description": "List the sections of plain HTML pages in source order: element number, tag, label, surface (ground, alternate, inverse or accent) and line. Sections are the children of main plus a body-level header and footer, else the children of body.",
@@ -6107,7 +7029,7 @@
       "readOnlyHint": false,
       "title": "Look stack"
     },
-    "description": "List the look stack's layers, or change one: add a layer of entries, switch it on or off, set its strength, move, rename or remove it. The site's own rules stay as written; each change is one Undo. Plans unless dry_run is false.",
+    "description": "List the look stack's layers, or change one: add entries, switch it, set its strength or its part of the site, move, rename or remove it. The site's own rules stay as written; each change is one Undo. Plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -6184,6 +7106,10 @@
           "description": "The layer's new name.",
           "maxLength": 40,
           "minLength": 1,
+          "type": "string"
+        },
+        "scope": {
+          "description": "The part the new layer, or the named layer, applies to: site (the default), surface:NAME such as surface:inverse, or selector:CSS such as selector:#hero. Entries reach what is inside the part; a :root entry sets the part itself.",
           "type": "string"
         },
         "sheet": {

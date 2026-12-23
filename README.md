@@ -13,17 +13,26 @@ is exported from the private source with each release and never edited directly.
 - `examples/`: small sites to open in Velluma.
 - The motion runtime, later.
 
-Velluma is free during the Linux x86_64 beta, with no key or sign-up. The desktop app is closed source; the plugins,
-schema, reference and examples in this repository are MIT licensed. Windows comes later. Details are at
+Velluma is free during the beta on Linux and Windows, with no key or sign-up. The desktop app is closed source; the
+plugins, schema, reference and examples in this repository are MIT licensed. Details are at
 https://velluma.exotools.dev.
 
-## Install the Linux beta
+## Install the beta
 
-On macOS or Windows, join the Velluma Web waitlist (€9/month founding lock) at https://velluma.exotools.dev/web; native Windows desktop is in progress.
+Linux on x86_64:
 
 ```sh
 curl -fsSL https://exotools.dev/velluma/install.sh | sh
 ```
+
+64-bit Windows 11, in PowerShell; Windows 10 (1809) or later should work:
+
+```powershell
+irm https://exotools.dev/velluma/install.ps1 | iex
+```
+
+Velluma for Windows is not signed yet, so Windows may ask before it runs. The [download page](https://velluma.exotools.dev/download)
+has the requirements and the checksums. Velluma Web, for macOS and the browser, has a [waitlist](https://velluma.exotools.dev/web).
 
 Then open a folder:
 

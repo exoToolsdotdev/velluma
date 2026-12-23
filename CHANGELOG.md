@@ -5,6 +5,227 @@ Semantic Versioning 2.0.0; the command schema keeps its own major version in its
 
 ## [Unreleased]
 
+## [0.1.0-rc.10] - 2026-12-22
+
+### Added
+
+- History says what each change did: the rule or element, the value before and after, the file and the line. When a
+  row cannot tell all of it, it says "and more".
+- "Undo this change" takes back one older change and keeps the later ones.
+- Velluma for Windows 10 (1809) or later, 64-bit. One PowerShell line installs it for your user, without administrator
+  rights. The program is not signed yet.
+- Sections inside a layout component or a Vue slot can be moved, copied and removed in Astro, Vue and Svelte, and a
+  new block can go beside them.
+- Text beside `{value}`, `{' '}`, a block tag or a comment can be edited in Astro, Vue and Svelte.
+- Astro elements inside `{ok && …}` or `.map(…)` are listed, and their class, attributes and children can be edited.
+- A class or link already written on a component can be changed. Nuxt 4's `app/components` is found.
+- An agent can look at a page at 2560 px, one screen at a time, and at the places where two sections meet. One or two
+  pages come at full size.
+- Page checks give advice on layout: an empty half beside a text, one fact repeated in many places, a sentence said
+  twice, an inner page that opens like the home page.
+- `clamp()` and `var()` show as they are written. While you type a number over one, a note compares the size at 390,
+  768 and 1280 px.
+- `.scss` files written as plain CSS can be edited. Files that use Sass features are refused with the file and the
+  line.
+
+### Changed
+
+- The window shows values and selectors as your files write them. This turns on once for everybody; "Friendly values"
+  brings the old wording back and stays.
+- A value you type goes into the rule that sets it today, on Tailwind sites too. A rule for a whole kind of element,
+  such as `p`, stays as it is, and the element gets a class of its own. `velluma style` and an agent's style edits do
+  the same, and `velluma style` asks for `--yes` before it changes a rule that other elements share.
+- An edit whose place the sources do not prove is refused, with the file and the line in the way.
+- A button in the panel, or a drag or an arrow key on the canvas, leaves a shared rule alone and gives the element a
+  class of its own. When it can take none, the window says how many other elements the shared rule changes and writes
+  it when you press again.
+- With `velluma mcp --tools direct`, an agent that starts a new site writes the home page first, looks at it on a
+  phone and a desktop and reworks it before it adds other pages. Existing sites work as before.
+- A refused edit in an Astro, Vue, Svelte or JSX file names the element, its line, the cause and the next step.
+- A page check warns when a date, an amount or a unit is split across two lines and when one long word stands alone at
+  the end of a heading. A strict check can fail on a page that passed before.
+- "Changed files", "Open in editor" and "Open in browser" work on a plain folder. "Changed files" also works in a site
+  inside a larger repository, a worktree or a submodule.
+
+### Fixed
+
+- Letters typed right after a click or an Undo go into the text.
+- Words typed after a bold word or a link stay in that part of the paragraph, also when the page is read again while
+  you type. Before, they could replace the words in front of it.
+- Heavy pages no longer stall Velluma: many elements under many rules, long selectors, deep nesting, long chains of
+  variables, very large photographs.
+- A comment in an Astro or Svelte file no longer blocks the elements after it.
+- `velluma grade` names a read-only file and fails instead of reporting success.
+- When the open folder disappears, the panels empty and the message says what to do. Everything comes back with the
+  folder.
+- Moving or removing a section keeps the blank lines between sections.
+- When an agent cannot be connected, the reason no longer covers the Copy button of the command to run by hand.
+- "Saved" no longer hides an edit without an effect: the window says that the old value still shows and which rule
+  wins.
+- Turning one button gray no longer turns the whole page gray.
+- A click on a repeated link, such as one in the footer that the header has too, no longer selects the other one.
+- After a refused click nothing stays selected, so the next value cannot go to the element chosen before.
+- On a page that moves by itself, the panel stays open and what you type is kept.
+- A site served under a base path opens on its page instead of a 404.
+- The canvas shows a changed file at once instead of keeping the old page.
+- Dragging a card drawn by a loop no longer stacks every copy on the same cells.
+- An empty box with an id gets a frame, handles and its style sections, and the right-click menu opens on a box
+  without words.
+- Resize handles follow the edge that moves on boxes held on the right or at the bottom.
+- The corner handle works on an element that shares its rule with others, such as the title of one card.
+- Every Ctrl+D counts, also several in a row on a busy computer. Before, a lost copy made a later Ctrl+Z take back an
+  older change.
+- The Tailwind field offers classes once you type. Before, a list stood open under the empty field and its rows did
+  nothing.
+- `VISUAL` or `EDITOR` can name a quoted path with spaces.
+
+### Security
+
+- Updated the script engine of `velluma mcp --tools code`, `lean` and `batch` past several memory faults
+  (RUSTSEC-2026-0709).
+- An agent's scripts no longer run on Windows, where nothing keeps them from your files and the network. The three
+  profiles name `--tools direct` instead.
+- On Linux, even a fault in the script engine no longer lets an agent's script empty, delete, rename or link a file,
+  change its permissions, or signal another program.
+- Links, attributes, styles, SEO fields, structured data and new blocks refuse `//host` addresses and unsafe schemes
+  such as `javascript:`. An address that is already in your file is left alone.
+- Velluma reads a git repository without the repository's own configuration, so a site's filters, hooks and monitors
+  never run.
+
+## [0.1.0-rc.9] - 2026-12-21
+
+### Added
+
+- Added colour layers for one surface or CSS selector. The CLI accepts `--scope` and the MCP tools `grade` and
+  `look_stack` accept `scope`.
+- Added folder imports and starter sites to Velluma Web. The dashboard shows the account's site limit.
+- Made the seven search tools available to hosted agents.
+- Direct MCP accepts `path` and `contents` for one file. Use `files` for several files or exact replacements.
+- Direct compares the first screen across widths. When a saved HTML page is missing from the requested images,
+  the reply includes a `view` call for the missing widths.
+
+### Fixed
+
+- Direct accepts a valid JSON array sent as text in `files`. A malformed array reports its line and column and
+  leaves every file untouched.
+- Plus aliases of the same mailbox share one Velluma Web account and one site limit.
+- Importing a framework source ZIP prompts you to upload the built folder.
+- Web error messages omit server folder paths and command-line instructions.
+- Sign-in emails put the code first in the subject and show it large. They no longer print a raw timestamp.
+- The preview can serve a replacement static site folder without reopening the site.
+- Undo now follows each Duplicate in keypress order, even while the editor is still making copies.
+- A custom zoom stays in the Settings field when the folder list arrives. Out-of-range values show one message.
+- Published HTML now revalidates after a rollback.
+- Search checks now flag unsafe addresses in JSON-LD, including nested image URLs.
+- The editor recognises a read-only site folder on open. Agent style edits check the target page before staging.
+- A second launch can offer the same folder again after Messages is cleared.
+- Clicking the same text twice opens it for editing even when the first click is still waiting for the page.
+- Keys pressed while a text is opening go into that text in order, including Backspace and Delete.
+
+## [0.1.0-rc.8] - 2026-12-20
+
+Release builds for this candidate ship Linux x86_64 first. Fixes the `0.1.0-rc.7` test pass: page switches, read-only
+files, unsafe addresses in search fields, Undo after fast duplicates and a second launch with another folder.
+
+### Added
+
+- Adds a Choose list of the site's images to the social image fields, a typed zoom percentage in the zoom list and a
+  custom default zoom in Settings (10 to 400 %).
+- Adds a drop zone and a staged, checked ZIP import to Velluma Web.
+- Adds `unread` to `seo check` answers and `json_ld_refusal` to each page's `head`.
+
+### Changed
+
+- The command schema is captured from Velluma 0.1.0-rc.8.
+- Counts Velluma Web seats by mailbox, so plus-aliases of one address share a seat.
+- Opens a JSON-LD block with the file's own numbers and key order.
+
+### Fixed
+
+- Opening a page switches the canvas and every inspector tab in one step; a read-only page binds the Page tab
+  read-only instead of leaving it on the previous page.
+- `seo check` checks read-only pages; every MCP write tool refuses read-only files and folders before staging.
+- Refuses non-web addresses in canonical, `og:url` and social image fields (`UNSAFE_URL`).
+- Keeps one duplicate per `Ctrl+D` in a fast burst and holds `Ctrl+Z` behind them.
+- Hands a second `velluma <folder>` to the open window, which offers Open folder.
+- Shows a new sitemap's lines in its review, says when a review is dropped, ends a colour pick on Escape, and keeps
+  `light-dark()` colours and unsaved SEO list drafts.
+- Names a file once in CLI refusals, describes read-only folders in words, and keeps `direct` `undo` refusals one JSON
+  object.
+
+## [0.1.0-rc.7] - 2026-12-19
+
+Release builds for this candidate ship Linux x86_64 first. Adds the full `seo` search-details family across core, CLI,
+MCP, the desktop window, and Velluma Web, refines shell motion primitives with full reduced-motion support, retires the
+legacy `page-metadata` routes, and fixes Direct stroke-overlap, canvas colour, and early MCP refusal bugs from `0.1.0-rc.6`.
+
+### Added
+
+- Adds the `seo` command family (`seo check`, `seo set`, `seo links`, `seo jsonld`, `seo robots`, `seo sitemap`,
+  `seo llms`) and matching `seo_*` MCP tools covering 33 head fields, robots directives, `hreflang` and feed alternates,
+  11 JSON-LD presets plus strict raw JSON-LD editing, `robots.txt` crawler groups and presets, `sitemap.xml`, and
+  `llms.txt`.
+- Adds a Page tab in the right inspector and a docked SEO sheet sharing one store and one `op?family=seo` route across
+  the desktop window and Velluma Web, with live desktop/mobile SERP width gauges, social previews, heading outlines,
+  all-pages overview, and pre-apply sitemap review.
+- Adds search findings for broken links, missing business structured data, invalid or missing self `hreflang` entries,
+  and `noindex` pages listed in `sitemap.xml`.
+- Adds paint-only shell motion primitives: gliding inspector segmented controls, anchor- and pointer-origin menus, and
+  a 400 ms `aria-busy` progress indicator on long-running buttons.
+
+### Changed
+
+- The command schema is captured from Velluma 0.1.0-rc.7 (133 tools in `all.tools.json`).
+- Retires the legacy `page-metadata` and `page-metadata-propose` routes and `#page-metadata` fields in favor of
+  `op?family=seo` while keeping legacy page-metadata replay intact for existing journals.
+- Moves section slides onto the shell's `--t-enter` and `--ease` tokens and stops all endless shell animations under
+  both `prefers-reduced-motion: reduce` and the Settings `Reduce interface motion` switch.
+
+### Fixed
+
+- Reports thick SVG strokes through labels and the axis a crop misses in Direct checks.
+- Accepts every CSS colour syntax a colour control can write in canvas style updates.
+- Refuses MCP writes that the site cannot accept before holding them for approval.
+- Cleans up temporary test folders on pass or failure in the web and agent suites, and removes unused source files.
+
+## [0.1.0-rc.6] - 2026-12-18
+
+Release builds for this candidate ship Linux x86_64 first; Windows 11 x86_64 desktop parity and packaging are
+qualified in source and tested on Windows 11 ahead of published Windows archives. Adds Checkpoints in the window and
+Direct tools, Direct visual-check improvements, hosted Direct tools and readiness checks in Velluma Web, and a
+`wasmtime` security update.
+
+### Added
+
+- Runs the Windows preview inside Chromium's sandbox via CEF's `bootstrap.exe` launcher, with strict activation checks
+  and ignored browser command-line switches.
+- Adds `velluma private` and conditional `--restore` on Windows, with an in-window prompt when a site folder allows
+  changes by other accounts (`node_modules` is skipped and named in the output).
+- Adds Windows packaging for `.tar.gz` updater archives, `.zip` installer archives, dual-digest release signing, an
+  Inno Setup 6 per-user installer, and WinGet manifest generation (executables remain unsigned in this candidate).
+- Adds Checkpoints to the window top bar and Direct MCP tools to list, compare, and save checkpoints.
+- Adds SVG label stroke-overlap checks and defects-first ordering in Direct checks.
+- Serves Direct MCP tools on hosted Velluma Web sites and adds a lock-free `/readyz` readiness endpoint.
+
+### Changed
+
+- The command schema is captured from Velluma 0.1.0-rc.6.
+- Updates `wasmtime` to `50.0.5` for `RUSTSEC-2026-0691`, `RUSTSEC-2026-0692`, and `RUSTSEC-2026-0693`.
+- Improves read-only messages on network and non-NTFS paths that do not report file identity, sharing one root reader
+  across pages and assets.
+
+### Fixed
+
+- Completes Windows NTFS saving, undo, recovery, and interrupted-replace handling across elevated, unelevated desktop,
+  and standard accounts, along with PowerShell command quoting.
+- Keeps data folders created during elevated Windows runs owned by the current user with inheritable access, and keeps
+  elevated window, render, and observation launches in place with `--do-not-de-elevate` so arguments and environment are
+  preserved.
+- Disables implicit Vulkan layers (and pins software rendering to SwiftShader) on Windows so third-party overlays and
+  recorders do not load into the GPU process.
+- Keeps pending unpublish state until the domain is down and improves narrow hosted menu readability in Velluma Web.
+- Enforces the sending agent's write guard on MCP writes and reports read-only files clearly when saving.
+
 ## [0.1.0-rc.5] - 2026-12-16
 
 Release builds for this candidate remain Linux x86_64; Windows desktop porting Waves W2 and W4 (platform OS, IPC,

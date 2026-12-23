@@ -5,7 +5,7 @@ description: Edit an existing website's content or structure with Velluma while 
 
 # Edit a website
 
-Use `write` with `edits: [{old, new, all?}]` for targeted changes (no full-file re-echoing) and `contents` for new pages. Use `view` (`pages` for full-page composites, `select` for computed values or `+ want: ["image"]` for 1:1 crop zoom) and `edit` for typed changes from `search`.
+Use `view` before editing to see the affected area at desktop and phone widths. Keep the site's visual language. Use `write` for file changes or `edit` for a typed change from `search`. Inspect the result with `after` or use `view` with `select` and `want: ["image"]` for a close crop.
 
 Example:
 ```json

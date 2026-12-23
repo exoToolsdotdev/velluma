@@ -5,11 +5,13 @@ description: Visual refresh or rebrand of an existing website with Velluma while
 
 # Restyle a website
 
-Edit through Velluma's `write` (never Bash, Write and Edit). You may restructure HTML freely with `write` (`contents`) or patch CSS/HTML with `edits: [{old, new, all?}]`. Direct preserves links, images, contacts, addresses, prices and hours (not prose stopwords), so do not box refreshes into CSS-only reskins when layout or visual hierarchy needs real HTML upgrades.
+Use `view` before editing to see what the visitor meets first on desktop and phone. Compare it with the most telling example of the client's work elsewhere on the page. Try moving that example up if it makes the offer clearer.
+
+Make every change through Velluma's `write`. Never use Bash, Write and Edit to change files. They bypass Velluma's undo history. Use `contents` for whole files or `edits` for patches. Preserve the client's facts, links, images, prices and hours.
 
 Example:
 ```json
 {"files": [{"path": "style.css", "edits": [{"old": "--ground: #fff", "new": "--ground: #f3ede2"}]}],
  "after": {"pages": ["index.html"], "widths": [390, 1280], "want": ["image", "check"]}}
 ```
-`after` returns one full-page composite per changed page plus design-critic alerts; unchanged frames auto-skip (pass `detail: "full"` to re-send). Use `view` with `select` + `want: ["image"]` for 1:1 zoom on any flagged SVG or phone table.
+Compare the changed page at both widths. Use `view` with `select` and `want: ["image"]` for a closer look. Ask for `detail: "full"` to see skipped frames again.
