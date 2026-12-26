@@ -30,8 +30,9 @@ after a lost reply never refuses `READ_DEPENDENCY_CHANGED` on the change it alre
 `velluma` with no words opens the app on its start screen; `velluma <folder>` opens it on that folder, like `code .`. A
 command name always wins, so `velluma pages` is the command and `velluma ./pages` opens a folder. The prompt returns at
 once: the app runs detached and its output goes to `$XDG_STATE_HOME/velluma/app.log` (default: the user's state folder).
-An app that fails within 800 ms prints the last five log lines and the log path, and
-the command exits 1. Starting the app needs `DISPLAY` or `WAYLAND_DISPLAY`.
+When that file cannot be written the command says so in one line, with the path and the reason, and the app opens without
+a log. When an app fails within 800 ms, the command prints the last five lines it wrote, with the path of the log it
+keeps, and exits 1. Starting the app needs `DISPLAY` or `WAYLAND_DISPLAY`.
 
 A command is one word (`pages`) or a noun and a verb (`page new`), as `gh pr create` reads. A command never names a file
 format: `text`, `attr`, `insert`, `duplicate`, `delete`, `move`, `group`, `ungroup` and `find elements` read the format
@@ -71,8 +72,8 @@ Keep their own default, because each writes one file: create page, page duplicat
 | `velluma attr --file F --element N --digest D --name A --to VALUE` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id and new digest; HTML takes `src`, `alt`, `href`, `id` or `content`; JSX, Astro, Vue and Svelte take `href` or `alt` |
 | `velluma style --file F --selector S --digest D --property P --to V [--occurrence K]` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id and new digest |
 | `velluma style --file F --selector S --rule [--conditions JSON] --digest D --property P --to V` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id and new digest |
-| `velluma style --file F --element N --digest D --property P --to V [--width PX \| --state S]` | plan only; stage and commit with `--yes`; the value goes to the rule that sets it now, or to a class of the element (a utility on a Tailwind site); a rule that styles several elements refuses without `--yes` | the plan, or the receipt id and new digest; with `--yes`, how many elements and files a shared rule reaches |
-| `velluma style --file F --element N --digest D --new-class NAME --property P --to V` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id and new digest |
+| `velluma style --file F --element N --digest D --property P --to V [--width PX \| --state S]` | plan only; stage and commit with `--yes`; the value goes to the rule that sets it now, or to a class of the element (a utility on a Tailwind site); with `--width`, a rule that begins at that width or ends at a wider one (`@media (max-width: 768px)` for 390) takes it where it stands, and any other keeps its value below that width; a rule that would still win is a refusal that names it; a rule that styles several elements refuses without `--yes` | the plan, or the receipt id and new digest; with `--yes`, how many elements and files a shared rule reaches |
+| `velluma style --file F --element N --digest D --new-class NAME --property P --to V` | plan, stage, commit unless `--dry-run`; the rule goes to the last `.css` the page links, or to a `<style>` of the page when it links none; a rule that would still win is a refusal that names it | the plan, or the receipt id and new digest |
 | `velluma style --file F --block N [--style-element N] --digest D --property P --to V [--add]` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id and new digest |
 | `velluma style --rules JSON --property P --to V` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id and new digest |
 | `velluma style --changes JSON` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id and new digest |
@@ -84,7 +85,7 @@ Keep their own default, because each writes one file: create page, page duplicat
 | `velluma duplicate --file F --element N --digest D` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id and new digest |
 | `velluma delete --file F --element N --digest D` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id and new digest |
 | `velluma move --file F --element N --digest D (--before N \| --after N \| --into N [--at-start] \| --inside-first N \| --inside-last N)` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id and new digest |
-| `velluma group --file F --elements N,N --digest D (--container div \| span \| --tag TAG)` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id and new digest |
+| `velluma group --file F --elements N,N --digest D (--container TAG \| --tag TAG)` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id and new digest |
 | `velluma ungroup --file F --element N --digest D` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id and new digest |
 | `velluma batch --action duplicate \| delete \| move --targets FILE:DIGEST:N,...` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id and new digest |
 | `velluma props --action ACTION --name PROP --file F [--element N --expect D] [--to V [--kind string\|number\|boolean]] [--type text\|bool\|number\|enum --default V --values a,b]` | plan, stage, commit unless `--dry-run` | with `--element`, `--expect` is the revision `find elements` (HTML) or `find component-of` printed, and a write without it is refused; `set` and `set_all` write `--to` as a string literal unless `--kind` names another form; on a plain HTML page only `--action set --element N --expect D --name P --to V`, which sets one parameter of one copy, and `--name variant --to CLASS` with `--action set` or `remove`, which adds or removes a class token after the base class on the root of one copy; the plan, or the receipt id and new digest |
@@ -100,7 +101,7 @@ Keep their own default, because each writes one file: create page, page duplicat
 | `velluma explain --file F --element N --property P [--width W] [--state S] [--context JSON]` | engine facts: the file's element projection and CSS declarations, MCP `explain` | one JSON line: the matching rules in cascade order with file, line and condition, the winner, set here, inherited or unset, what it overrides, and what could not be matched (`partial`) |
 | `velluma observe [--page P] [--dev-url URL] [--widths 390,768,1280] [--selector S \| --file F --element N]` | none; runs `velluma-app --observe` with a fixed read-only extraction, MCP `observe` | one JSON line: per width the viewport, the document's scroll size, and per element a box and a named set of computed properties, with the source element and line when matched |
 | `velluma check [--page P] [--dev-url URL] [--widths 390,768,1280] [--strict] [--code C,...]` | engine facts for the source codes, then the same window for the measured ones, MCP `check` | one JSON line of typed findings (code, element, file, line, measured numbers, next action); exit 0 with findings, nonzero only when it cannot run, or with `--strict` and an error or warning or a check not measured |
-| `velluma autofix [--page P] [--width 390,768,1440] [--code C,...] [--dry-run] [--yes]` | the same window as `check`, for the measure and the re-check after the save; MCP `autofix` | one JSON line: each planned fix (code, element, the rule's file and line, value before and after), what was not fixed and why, what still fails, and with the save one receipt that one Undo takes back; `--dry-run` plans without writing |
+| `velluma autofix --dry-run [--page P] [--width 390,768,1440] [--code C,...]` | the same window as `check`, for the measure; no MCP tool | one JSON line: each change it would make (code, element, the rule's file and line, value before and after), what has no fix and why, what would still fail, and in `not_written` why nothing is saved. Without `--dry-run` it is refused: it measures one page, and the rule it changes can style others |
 | `velluma snapshots` | canvas `snapshots` | snapshots oldest first with file count and bytes; damaged manifests |
 | `velluma project export [site] --out FILE` | local host | write the site's History, snapshots and publish settings to a progress bundle |
 | `velluma project import FILE [--to site] [--replace]` | local host | bring progress into an existing site folder; `--replace` keeps the previous progress aside |
@@ -115,7 +116,7 @@ Keep their own default, because each writes one file: create page, page duplicat
 | `velluma page delete --route R [--retarget R]` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id and new digest |
 | `velluma pages` | query | every page with route, file, format and title |
 | `velluma links [--broken] [--file F]` | query | static links in and out of each page |
-| `velluma link set --file F --element N [--attr A] --to ADDRESS` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id and new digest |
+| `velluma link set --file F --element N [--digest D] [--attr A] --to ADDRESS` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id and new digest |
 | `velluma repeated` | query | shared fragments of the plain HTML pages, with the pages that hold each one |
 | `velluma repeated edit --file F --element N (--source HTML \| --to T \| --name N --value V)` | plan, stage, commit unless `--dry-run` | the plan with its `edited` and `skipped` copies, or the receipt id and new digest |
 | `velluma component extract --file F --element N --name C` | plan; stage and commit with `--yes` | in a component file, the plan with the new file and the source edit; on a plain HTML page, the plan that writes `data-component` on every copy of the structure, with the `parameters` that differ; the receipt id and new digest with `--yes` |
@@ -128,9 +129,9 @@ Keep their own default, because each writes one file: create page, page duplicat
 | `velluma asset add --name N --source PATH` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id and new digest |
 | `velluma asset replace --path P --source PATH --yes` | plans; with `--yes`, plan, stage, commit | the plan, or the receipt id and new digest |
 | `velluma asset optimize --path P` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id and new digest |
-| `velluma asset crop --path P --x N --y N --width N --height N` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id and new digest |
-| `velluma asset resize --path P --width N` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id and new digest |
-| `velluma asset responsive --path P --file F --element N [--sizes VALUE]` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id and new digest |
+| `velluma asset crop --path P --x N --y N --width N --height N [--file F --element N --digest D]` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id and new digest |
+| `velluma asset resize --path P --width N [--file F --element N --digest D]` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id and new digest |
+| `velluma asset responsive --path P --file F --element N [--digest D] [--sizes VALUE]` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id and new digest |
 | `velluma asset remove --path P` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id and new digest |
 | `velluma colors` | query | the colors the project uses |
 | `velluma recolor --from COLOR --to COLOR` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id and new digest |
@@ -144,6 +145,7 @@ Keep their own default, because each writes one file: create page, page duplicat
 | `velluma grade adopt [--apply]` | query, plan, stage, commit with `--apply` | the report line (tokens created and reused, uses replaced per kind, what was left and why, coverage), then the plan or the receipt id; every literal that a token already holds exactly, or a new token can hold, becomes `var(--token)`, an alpha colour becomes `rgb(from var(--token) r g b / A)`; all in one receipt. Left in place: `hsl()`, `oklch()` and fractional `rgb()` colours, values with `var()`, `!important` declarations, and files not proven to load the token's stylesheet |
 | `velluma grade show [--scope S]` | query | With a scope, the report includes the matching element and HTML page counts. It describes the site's design system including palette colours with their roles, type sizes and the estimated scale, spacing, radii, shadows, durations and easings, and how much of it is held in tokens |
 | `velluma grade colour\|type\|space\|shape\|motion [--<setting> V]... [--apply]` | query, plan, stage, commit with `--apply` | the report line, then the plan or the receipt id; every value of that kind moves together in one receipt. colour: `--hue --temperature --saturation --contrast --brand --role`; type: `--base --ratio --display --text`; space: `--density`; shape: `--radius --radius-px --shadow`; motion: `--speed --easing --distance`. MCP: one `grade` tool with `axis` |
+| `velluma grade colour\|type\|space\|shape\|motion --off [--apply]` | query, plan, stage, commit with `--apply` | brings back the values from before the grades of that kind, one receipt; a value changed after the grade stays and is named. The earlier values are kept on the computer that made the grade. MCP: `grade` with `axis` and `off` |
 | `velluma grade colour --scope S [--ground HEX] [--tint N] [--<setting> V]... [--apply]` | plan, commit with `--apply` | Use `surface:inverse` for sections on that surface or `selector:#hero` for a part. The plan reports contrast for text inside matching HTML elements. With no matches it can still save the layer, with no measured pairs. Apply adds one Grade layer. The MCP `grade` tool takes `scope` on `show` and `colour`. |
 | `velluma look apply --name ID` | query, plan, stage, commit unless `--dry-run` | the plan, or the receipt id; the look's tokens set where they are declared and added to `:root` otherwise, its fonts imported once, all in one receipt |
 | `velluma compose --brief JSON [--file F]` | query, plan, stage, commit unless `--dry-run` | the plan, or the receipt id. The brief is `{"name","purpose","look","sections":[{"block","copy":{SLOT:TEXT},"links":{SLOT:ADDRESS},"id"}],"description","lang"}`; the look, the title, description and `lang` of the head and every section are one receipt with one Undo, a stylesheet created for a page with none included. A slot left out gets neutral words from `name` and `purpose`; the caller's own model writes the copy. A `#anchor` link names a section `id`; a call to action with no address links to the next section that has an id, and every other link still at `#` is listed in `unlinked`. A description meta the page already has is updated in the same receipt. HTML, JSX, Astro, Vue and Svelte pages take the sections and the look; a page without a head lists the fields it could not set in `not_set`. An unknown block, look or slot is refused before anything is written, with the valid names listed |
@@ -160,7 +162,7 @@ Keep their own default, because each writes one file: create page, page duplicat
 | `velluma seo set --file F --digest D --fields JSON` or `--pages JSON` | query, plan, stage, commit unless `--dry-run` | the plan, or the receipt id; head fields set or removed (`null`) on one page or several as one transaction with one Undo, as minimal guarded edits. Refused for a head that a layout, a metadata export or a run-time call writes, and for a field that is computed, doubled or may come from a component in the head |
 | `velluma seo jsonld --file F --digest D --edit JSON` | query, plan, stage, commit unless `--dry-run` | the plan, or the receipt id; one `<script type="application/ld+json">` block added, replaced or removed, from a preset (`Organization`, `LocalBusiness`, `Article`, `Product`, `WebSite`, `WebPage`, `BreadcrumbList`, `FAQPage`, `Event`, `Person`, `SoftwareApplication`; list presets take `items`) or raw JSON. A preset missing what Google requires of it is refused with the property to add. Raw JSON that is not strict, that is not an object or an array, or that holds `</script`, `<script` or `<!--`, is refused with its line and column; JSON-LD is written in HTML and Astro heads |
 | `velluma seo links --file F --digest D [--hreflang JSON] [--feeds JSON]` | query, plan, stage, commit unless `--dry-run` | the plan, or the receipt id; the page's `hreflang` alternates (`x-default` included) or its RSS and Atom feed links, each list given whole: rows kept are edited in place, rows left out are removed, new rows follow the last. Refused for a language tag Google does not read, an `hreflang` named twice, and a list a component or an expression may write |
-| `velluma seo robots [--digest D] --preset P`, `--groups JSON`, `--sitemaps JSON`, `--sitemap URL` or `--text T` | query, plan, stage, commit unless `--dry-run` | the plan, or the receipt id; `robots.txt` in the served root (the site root, `public/` or `static/`), created when absent. Presets: `open`, `search_not_training`, `strict_ai_opt_out`, `block_all`. `--preset` and `--groups` (agents, allow and disallow rules, `Crawl-delay`) rewrite the crawler groups and keep the comments above the first group and the `Sitemap` lines; both are refused, with the line, for a file whose groups hold a comment, a line Velluma does not read or a second `Crawl-delay`. `--sitemap` and `--sitemaps` change only `Sitemap` lines, and `--text` replaces the whole file. An absent file is never created empty |
+| `velluma seo robots [--digest D] --preset P`, `--groups JSON`, `--sitemaps JSON`, `--sitemap URL` or `--text T` | query, plan, stage, commit unless `--dry-run` | the plan, or the receipt id; `robots.txt` in the served root (the site root, `public/` or `static/`), created when absent. Presets: `open`, `search_not_training`, `strict_ai_opt_out`, `block_all`. `--preset` allows or refuses the crawlers it names and keeps every rule for a path and every other crawler; `--groups` (agents, allow and disallow rules, `Crawl-delay`) replaces the crawler groups. Both keep the comments above the first group and the `Sitemap` lines; both are refused, with the line, for a file whose groups hold a comment, a line Velluma does not read or a second `Crawl-delay`. `--sitemap` and `--sitemaps` change only `Sitemap` lines, and `--text` replaces the whole file. An absent file is never created empty |
 | `velluma seo sitemap --origin URL [--digest D]` | query, plan, stage, commit unless `--dry-run` | the plan with the URLs it adds, drops and skips, or the receipt id; `sitemap.xml` in the served root from the site's proved static pages, leaving out pages that `robots`, `googlebot` or `bingbot` mark `noindex` and pages whose canonical names another URL |
 | `velluma seo llms [--digest D] --origin URL` or `--text T` | query, plan, stage, commit unless `--dry-run` | the plan, or the receipt id; `llms.txt` in the served root, written from the site's name, home description and indexable pages, or replaced with the text given. A file that exists needs its digest; a file a build step writes is refused, and so is an empty new file. Pages that `robots`, `googlebot` or `bingbot` mark `noindex` are left out |
 | `velluma style-object list` | query | JSON: every class with its declarations, rules per condition and per state, variants (`.card.is-featured` or `.card--featured` as a variant of `.card`), the elements that use it in every file, and the convention the site names variants in (`bem`, `modifier` or `compound`; `modifier` when the site shows none). Rules in stylesheets and in `<style>` blocks of HTML, Vue, Astro and Svelte files are read; a class has `scopedTo` (the files its rules are confined to, empty when they reach the site) and each use has `styled`. A scoped block (Vue `scoped`, Astro and Svelte by default) and any `<style>` of an HTML page reach only their own file. On a Tailwind site it reads class lists only and names the utility groups that repeat |
@@ -201,7 +203,7 @@ Keep their own default, because each writes one file: create page, page duplicat
 | `velluma design --action ACTION [--value V]` | plan, stage, commit unless `--dry-run` | token, font, literal, text-style and palette-grade edits; `text-style-rename --name OLD --to NEW` renames a class in every stylesheet, style block and class attribute as one receipt; `token-create-many` takes the same rows as `token new`; `rule-remove --file F --selector S [--conditions JSON]` takes one rule out of a stylesheet, with the block it leaves empty; `import-remove --value URL [--file F]` takes one `@import` of that address off the top of the stylesheet that holds it |
 | `velluma keyframe edit --action ACTION --name NAME` | plan, stage, commit unless `--dry-run` | the plan, or the receipt id and new digest |
 | `velluma publish targets` | query | the delivery targets, whether each tool is installed, and its limits |
-| `velluma publish plan --target T` | query | the delivery plan for one target |
+| `velluma publish plan --target T` | query | the delivery plan for one target. For a site with no build it names the files it sends (`sends`) and those it leaves out, each with the reason (`left_out`): what a `.gitignore` of the site lists, folders named `drafts`, `tmp` or `backup`, databases and backup copies, and hidden files. A file that a page uses is sent all the same |
 | `velluma publish run --target T` | run (see `--dry-run`) | the delivery result |
 | `velluma publish history [--limit N]` | query | past deliveries, newest first |
 | `velluma license status`, `activate`, `check`, `deactivate` | query or license change | the license state; `deactivate --local` asks for `--yes` unless stdin is a terminal |
@@ -233,47 +235,61 @@ Global flags: `--json` (every host response as one JSON line, in order; the last
 the same id after a timeout; never a new mutation), `-q`. a write command without `--dry-run` asks for confirmation on a
 terminal unless `--yes`; an MCP client confirms through its own approval.
 
-## Approving an agent's changes
+## Where an agent's changes go
 
-Each site is in one of two modes, set by the person in the window's agent menu. A site nobody has set is in the first.
+An agent's change is saved as the agent makes it, on every site. Each write is one History entry, and the entries of one
+turn stand together there: **Undo turn** takes them back at once. In the window the person sees the agent at work, and
+**Pause** stops it before its next write. Nothing an agent writes is published by being saved: `publish_run` is a step of
+its own.
 
-- **Preview first.** The agent works on a private copy of the site, so each call sees the ones before it. What it
-  changed waits in the window, where the person sees the page before and after and the changed lines, then applies or
-  discards it. Applying is one History entry that Undo takes back. If a file moved since it was shown, Apply refuses
-  and names it. Where the person and the agent changed the same file, the person's version stands and the agent is told
-  to read it again.
-- **Apply at once.** Each change is saved as the agent makes it.
+A change that names a page or a stylesheet the agent read is refused when that file changed since, so the person's version
+stands; an Undo by the person counts as such a change. It makes no difference which tool it is, or whether the call points
+into the file by selector, by element number or with a digest. The refusal names the file, and the agent reads it again with
+`find_elements` or `find_css` and repeats the change. Only a read of the file counts: `look`, a dry run and the agent's own
+writes do not. The agent's own changes in a row need no new read.
 
-No tool argument changes the mode. A write's answer says what waits and, when no window has the site open, where to
-approve it. The copy holds the files a snapshot holds: hidden files, links, credentials, dependencies and build output
-stay out, and a changed file over 8 MB is named but cannot be applied. A new file the copy may not hold, such as
-`credentials.json`, is not kept, and the answer names it. `publish_*` tools act on the site itself, and `new` writes a
-folder outside every served site; neither waits. A publish that would change a site that waits is refused: with
-`save_settings`, or exported into it. `snapshot_save` keeps the site as the person has it, without what waits, and only
-the person deletes a snapshot there.
+A whole file, given with `write` or with `page_new` and `replace`, is refused with the text the file has now and a `base`; the
+call that gives it again carries that `base` beside the contents. Reading a part of the file in between does not open it. A
+file over 24,000 bytes is changed with `edits` instead, old text and new. With a window open the same holds for a file the
+agent has only changed in part.
+
+What a change reaches without naming it is not held: the links a rename corrects, a stylesheet a page edit writes to, the
+files of a site-wide change such as `recolor`. A file the agent has not read by its name in this session works as it is, and
+so does one that is gone. A script, a data file or any other text is changed by `write` alone: a whole one is held in the
+same way, an edits row to its old text.
+
+An earlier version could hold changes back until the person applied them. What such a version left waiting is offered in
+the window when the site is opened, with the page before and after and the changed lines: **Apply** lands it as one
+History entry, **Discard** drops it. It does not stop an agent or a command, and nothing lands with it. If a file moved
+since, Apply refuses and names it.
+
+An export into another site this server serves is refused, only the person deletes a snapshot, and `new` writes a folder
+outside every served site.
+
+An agent undoes and redoes only what an agent made, with a window open or without one: any other change is refused with
+the place it was made. It neither restores a snapshot nor settles a save with `recover` and `yes`; both plan or report for
+it, and the person runs them. `history_undo` with `last` never picks a file edited outside Velluma, which the agent has to
+name.
 
 ### With a window open
 
-On the command line, when a window has the site open, `history` and `status` answer from the window. On a site in preview
-first, a command that changes the site waits for approval like an agent's change. It says on stderr what waits, its text
-says `waiting` where it would say `committed`, and with `--json` each line carries `"waiting": {"files": [...]}`. Reads
-then show the waiting state and say so on stderr, and `undo` and `redo` reach only what waits. On a site set to apply at
-once, the window applies the change as one History entry, and `undo` and `redo` run in the window, where they leave the
-changes the person made or kept there. One command changes a site at a time; another is refused until it ends. With no
+On the command line, when a window has the site open, `history` and `status` answer from the window, and `undo` and
+`redo` run in it, where they leave the changes the person made or kept there. A command that changes the site has the
+window save it as one History entry. One command changes a site at a time; another is refused until it ends. With no
 window open, commands write directly.
 
-These work beside the copy and are refused while the person approves changes first: `snapshot delete --yes`,
-`publish run` with `--save`, and `publish run`, `render`, `project export` and `new` when they would write into the site.
+These are refused while a window has the site open: `snapshot delete --yes`, `publish run` of another site into it, and
+`new` inside it.
 
 ### Pages from a dev server
 
 `check`, `observe` and `render` take `--dev-url URL` (MCP `check` and `render`: `dev_url`): the page comes from the
 site's own running dev server instead of the folder, which a framework site needs. The address is one on this computer,
 `http://127.0.0.1:PORT/`, `http://[::1]:PORT/` or `http://localhost:PORT/`; anything else is refused. The server has to
-run from the site's folder or the workspace that holds it, and another program's server is refused. When the command
+run from the site's folder or the workspace that holds it, and another program's server is refused. The address at which
+Velluma itself shows a plain HTML site answers only its own window, so it is refused too: leave `dev_url` out. When the command
 line cannot tell whose server it is, it says so and goes on; an agent's call is refused. `--page` is then a path such as
 `/about`, or a page file. A finding names its source line only where one element in the components can have rendered it.
-The dev server shows the site itself, so an agent's change that waits for approval is not in it, and the answer says so.
 
 ## Snapshots
 
@@ -286,13 +302,15 @@ in all three.
   `id_rsa*`, `id_ed25519*`, `credentials*`, `service-account*.json`, `wp-config.php`, `.npmrc`) are never stored and are
   listed as skipped. Symbolic links and files over 8 MiB are listed as skipped; a site holds at most 20,000 files.
 - A snapshot name is 1 to 64 bytes.
-- A snapshot holds at most 20 readable manifests; a damaged manifest does not count and is deleted by its file name.
+- A site keeps at most 20 saved snapshots; a damaged manifest does not count and is deleted by its file name.
 - A restore writes files of up to 8 MiB, the same bound a snapshot stores. A restore that would add, change or remove more
   than 256 MiB is refused from file sizes before any changed file is read. A larger file is refused by name before
   anything is written, and a file that changes after the plan is refused by the writer at apply time.
 - A restore plans first. `snapshot restore` lists the files it adds, changes and removes; `--yes` applies that plan. The
   MCP tool plans unless `dry_run` is `false`, so a write needs `dry_run: false` in the call. `snapshot_delete`
-  follows the same rule: it names the snapshot and deletes only with `dry_run: false`.
+  names what a delete would remove and never deletes: the snapshots are the person's way back.
+- Before an agent's first change since the person last changed something, Velluma keeps the site as a version named
+  `Before agent changes N`. The newest three stay; they take none of the 20 places of the snapshots a person saves.
 - A restore is one History entry, so `velluma undo --last` returns the exact prior bytes, also after a restart.
 - A damaged manifest blocks collection until it is deleted. `velluma snapshots` and the snapshot route carry one
   `held_bytes` for the damaged group: the stored bytes no readable snapshot lists, the most a delete can free.

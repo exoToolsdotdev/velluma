@@ -3135,141 +3135,16 @@
       "destructiveHint": false,
       "openWorldHint": false,
       "readOnlyHint": false,
-      "title": "Autofix"
-    },
-    "description": "Fix a page's measured findings as CSS: plan TEXT_CONTRAST, TAP_TARGET and OVERFLOW_X from `check`, write them as one plan and one Undo, then re-check the same widths. Omitted or true dry_run plans, like style_element; false writes.",
-    "inputSchema": {
-      "additionalProperties": false,
-      "properties": {
-        "codes": {
-          "description": "Only these codes, such as [\"TAP_TARGET\"]; every code a rule exists for when left out.",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "dry_run": {
-          "default": true,
-          "description": "Omitted or true plans without saving. False applies the change.",
-          "type": "boolean"
-        },
-        "operation_id": {
-          "description": "Retry id: 32 lower-case hex digits. Repeat it to retry after a lost reply.",
-          "pattern": "^(?!0{32}$)[0-9a-f]{32}$",
-          "type": "string"
-        },
-        "page": {
-          "description": "The page's path inside the site; index.html when left out.",
-          "type": "string"
-        },
-        "site": {
-          "description": "Site folder, one of those the server was started with.",
-          "type": "string"
-        },
-        "widths": {
-          "description": "Viewport widths in CSS pixels; 390, 768 and 1280 when left out.",
-          "items": {
-            "maximum": 3840,
-            "minimum": 320,
-            "type": "integer"
-          },
-          "maxItems": 6,
-          "minItems": 1,
-          "type": "array"
-        }
-      },
-      "required": [
-        "site"
-      ],
-      "type": "object"
-    },
-    "name": "autofix",
-    "outputSchema": {
-      "properties": {
-        "all_or_nothing": {
-          "type": "boolean"
-        },
-        "applied": {
-          "type": "boolean"
-        },
-        "dry_run": {
-          "type": "boolean"
-        },
-        "fixes": {
-          "items": {
-            "type": "object"
-          },
-          "type": "array"
-        },
-        "measured": {
-          "type": "boolean"
-        },
-        "not_fixed": {
-          "items": {
-            "type": "object"
-          },
-          "type": "array"
-        },
-        "not_verified": {
-          "type": "object"
-        },
-        "not_working": {
-          "items": {
-            "type": "object"
-          },
-          "type": "array"
-        },
-        "ok": {
-          "type": "boolean"
-        },
-        "page": {
-          "type": "string"
-        },
-        "receipt": {
-          "type": "string"
-        },
-        "still_failing": {
-          "items": {
-            "type": "object"
-          },
-          "type": "array"
-        },
-        "taken_back": {
-          "type": "boolean"
-        },
-        "verified": {
-          "type": "boolean"
-        },
-        "widths": {
-          "items": {
-            "type": "integer"
-          },
-          "type": "array"
-        }
-      },
-      "required": [
-        "ok",
-        "applied",
-        "fixes",
-        "not_fixed",
-        "still_failing",
-        "not_working",
-        "verified"
-      ],
-      "type": "object"
-    }
-  },
-  {
-    "annotations": {
-      "destructiveHint": false,
-      "openWorldHint": false,
-      "readOnlyHint": false,
       "title": "Page new"
     },
     "description": "Make a new page: a route in the site's own format, or a file with its contents, an .html page or a .css stylesheet. Use `site_map` to see the existing pages. A route can also add a nav link.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
+        "base": {
+          "description": "With replace, the base a refusal gave.",
+          "type": "string"
+        },
         "contents": {
           "maxLength": 131072,
           "type": "string"
@@ -4268,6 +4143,27 @@
                 "locator",
                 "selector",
                 "conditions"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "edit": {
+                  "const": "remove_declaration"
+                },
+                "locator": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/CssDeclarationLocator"
+                    }
+                  ],
+                  "description": "The guarded declaration locator."
+                }
+              },
+              "required": [
+                "edit",
+                "locator"
               ],
               "type": "object"
             }
@@ -5619,7 +5515,7 @@
       "readOnlyHint": false,
       "title": "Asset crop"
     },
-    "description": "Save a cropped copy of an image beside it: the frame x, y, width and height in the source image's pixels. Plans unless dry_run is false.",
+    "description": "Save a cropped copy of an image beside it: the frame x, y, width and height in the source image's pixels. To set it on an element, give the file, its digest and number. Plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -5635,6 +5531,11 @@
         },
         "confirm": {
           "type": "boolean"
+        },
+        "digest": {
+          "description": "Digest of the source file being edited.",
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
         },
         "dry_run": {
           "default": true,
@@ -5770,7 +5671,7 @@
       "readOnlyHint": false,
       "title": "Asset resize"
     },
-    "description": "Save a resized copy of an image beside it, scaled to width with its proportions kept. Plans unless dry_run is false.",
+    "description": "Save a resized copy of an image beside it, scaled to width with its proportions kept. To set it on an element, give the file, its digest and number. Plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -5786,6 +5687,11 @@
         },
         "confirm": {
           "type": "boolean"
+        },
+        "digest": {
+          "description": "Digest of the source file being edited.",
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
         },
         "dry_run": {
           "default": true,
@@ -6106,6 +6012,10 @@
         "hue": {
           "description": "colour: degrees to rotate every saturated colour.",
           "type": "number"
+        },
+        "off": {
+          "description": "Alone with an axis: bring back the values from before its grades.",
+          "type": "boolean"
         },
         "operation_id": {
           "description": "Retry id: 32 lower-case hex digits. Repeat it to retry after a lost reply.",

@@ -200,6 +200,10 @@
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
+        "base": {
+          "description": "With replace, the base a refusal gave.",
+          "type": "string"
+        },
         "contents": {
           "maxLength": 131072,
           "type": "string"
@@ -1685,9 +1689,15 @@
           "type": "string"
         },
         "tag": {
-          "description": "The wrapper element: div, or span for inline content.",
+          "description": "The wrapper element; span for inline content.",
           "enum": [
             "div",
+            "section",
+            "article",
+            "aside",
+            "nav",
+            "header",
+            "footer",
             "span"
           ],
           "type": "string"
@@ -2250,6 +2260,27 @@
                 "locator",
                 "selector",
                 "conditions"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "edit": {
+                  "const": "remove_declaration"
+                },
+                "locator": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/CssDeclarationLocator"
+                    }
+                  ],
+                  "description": "The guarded declaration locator."
+                }
+              },
+              "required": [
+                "edit",
+                "locator"
               ],
               "type": "object"
             }
@@ -3304,6 +3335,10 @@
         "hue": {
           "description": "colour: degrees to rotate every saturated colour.",
           "type": "number"
+        },
+        "off": {
+          "description": "Alone with an axis: bring back the values from before its grades.",
+          "type": "boolean"
         },
         "operation_id": {
           "description": "Retry id: 32 lower-case hex digits. Repeat it to retry after a lost reply.",
@@ -7399,7 +7434,7 @@
       "readOnlyHint": false,
       "title": "Asset crop"
     },
-    "description": "Save a cropped copy of an image beside it: the frame x, y, width and height in the source image's pixels. Plans unless dry_run is false.",
+    "description": "Save a cropped copy of an image beside it: the frame x, y, width and height in the source image's pixels. To set it on an element, give the file, its digest and number. Plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -7415,6 +7450,11 @@
         },
         "confirm": {
           "type": "boolean"
+        },
+        "digest": {
+          "description": "Digest of the source file being edited.",
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
         },
         "dry_run": {
           "default": true,
@@ -7487,7 +7527,7 @@
       "readOnlyHint": false,
       "title": "Asset resize"
     },
-    "description": "Save a resized copy of an image beside it, scaled to width with its proportions kept. Plans unless dry_run is false.",
+    "description": "Save a resized copy of an image beside it, scaled to width with its proportions kept. To set it on an element, give the file, its digest and number. Plans unless dry_run is false.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -7503,6 +7543,11 @@
         },
         "confirm": {
           "type": "boolean"
+        },
+        "digest": {
+          "description": "Digest of the source file being edited.",
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
         },
         "dry_run": {
           "default": true,
@@ -7941,7 +7986,7 @@
       "readOnlyHint": false,
       "title": "Snapshot delete"
     },
-    "description": "Delete a snapshot. Read snapshots first; names what would go unless dry_run is false.",
+    "description": "Name what deleting a snapshot would remove. Only the person deletes one, from History in the window; dry_run false is refused.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -8330,61 +8375,6 @@
       "type": "object"
     },
     "name": "check"
-  },
-  {
-    "annotations": {
-      "destructiveHint": false,
-      "openWorldHint": false,
-      "readOnlyHint": false,
-      "title": "Autofix"
-    },
-    "description": "Fix a page's measured findings as CSS: plan TEXT_CONTRAST, TAP_TARGET and OVERFLOW_X from `check`, write them as one plan and one Undo, then re-check the same widths. Omitted or true dry_run plans, like style_element; false writes.",
-    "inputSchema": {
-      "additionalProperties": false,
-      "properties": {
-        "codes": {
-          "description": "Only these codes, such as [\"TAP_TARGET\"]; every code a rule exists for when left out.",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "dry_run": {
-          "default": true,
-          "description": "Omitted or true plans without saving. False applies the change.",
-          "type": "boolean"
-        },
-        "operation_id": {
-          "description": "Retry id: 32 lower-case hex digits. Repeat it to retry after a lost reply.",
-          "pattern": "^(?!0{32}$)[0-9a-f]{32}$",
-          "type": "string"
-        },
-        "page": {
-          "description": "The page's path inside the site; index.html when left out.",
-          "type": "string"
-        },
-        "site": {
-          "description": "Site folder, one of those the server was started with.",
-          "type": "string"
-        },
-        "widths": {
-          "description": "Viewport widths in CSS pixels; 390, 768 and 1280 when left out.",
-          "items": {
-            "maximum": 3840,
-            "minimum": 320,
-            "type": "integer"
-          },
-          "maxItems": 6,
-          "minItems": 1,
-          "type": "array"
-        }
-      },
-      "required": [
-        "site"
-      ],
-      "type": "object"
-    },
-    "name": "autofix"
   },
   {
     "annotations": {

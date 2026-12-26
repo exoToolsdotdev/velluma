@@ -5,8 +5,8 @@ The tools `velluma mcp` lists over stdio, one file per profile. A release captur
 
 | File | Command | Tools |
 | --- | --- | --- |
-| `agent.tools.json` | `velluma mcp --tools agent <site>` | 33 |
-| `all.tools.json` | `velluma mcp --tools all <site>` (the default) | 133 |
+| `agent.tools.json` | `velluma mcp --tools agent <site>` | 32 |
+| `all.tools.json` | `velluma mcp --tools all <site>` (the default) | 132 |
 | `direct.tools.json` | `velluma mcp --tools direct <site>` | 5 |
 | `studio.tools.json` | `velluma mcp --tools studio <site>` | 12 |
 

@@ -477,6 +477,9 @@
         "hue": {
           "type": "number"
         },
+        "off": {
+          "type": "boolean"
+        },
         "operation_id": {
           "type": "string"
         },
