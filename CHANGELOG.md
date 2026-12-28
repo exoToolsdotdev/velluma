@@ -5,6 +5,129 @@ Semantic Versioning 2.0.0; the command schema keeps its own major version in its
 
 ## [Unreleased]
 
+## [0.1.0-rc.13] - 2026-12-29
+
+### Added
+
+- A closed section says which value is which: Fill names Text and Background, each with its colour. Press a name and the
+  section opens on that field.
+
+### Changed
+
+- Pull the lower edge of a section and the number that holds it changes: its own height, its room, or the distance to
+  the next one. It used to write a height in pixels.
+- Where the parts of a short form cannot be told apart, for example behind a variable that holds two lengths, the change
+  is refused with its line. A second place for the same value used to be added.
+- A file named like a key, for example `id_rsa`, `server.pem` or `google-services.json`, never leaves with an export or
+  an upload, linked or not, and the plan names it. When a build puts one into its output, the export stops before it
+  replaces anything. Archives named as a backup stay behind unless a page uses them.
+- The browser inside Velluma is Chromium 158.0.8127.108.
+- At its start the browser inside asks no Google address any more, and a free build no longer reads the computer's ID.
+- Commands and agents that save to one site at the same time wait for each other. One that has waited 30 seconds behind
+  the same program gives up and names it.
+
+### Fixed
+
+- One damaged record in Velluma's own data no longer stops every other site.
+- `velluma recover --release` deletes nothing when it cannot read the record of a site; it names the file.
+- A page of a development server opens at the address that server uses. On an Astro site with `trailingSlash` every page
+  but one used to answer 404.
+- A colour field takes a variable the page knows, also one with a fallback.
+- Long file paths in Pages keep one line each and are cut from the start, so the file's name stays in sight.
+- "Applies to" names a class once, though the file holds it twice for its weight.
+- The closed picture section says Fit instead of Fill.
+- Undo pressed right behind a change that is still being saved takes back that change, and never an older one. When
+  nothing was changed, it says so.
+- Two values set quickly one after the other, for example Blur and then Brightness, both stay.
+- Closing the window saves everything you pressed or typed before, also on a slow page. With nothing left to save it
+  closes at once.
+- A part of a short form is changed where it stands: `padding: 10px 20px` with a new top becomes `padding: 12px 20px
+  10px`, from a command and from an agent too. A colour goes into a `background` that holds a gradient.
+- `rgba(255, 0, 0)`, without a fourth number, shows as red.
+
+### Known limits
+
+- The values a grade replaced are kept on this computer. A copy of the site on another one cannot take the grade off.
+- On a page the renderer cannot measure, a grade is saved without the check of its contrast, and Velluma says so.
+- A stylesheet loaded from a public server is not read.
+- When several programs save to one site at the same moment, a command waits. One that has waited 30 seconds behind the
+  same program gives up, saves nothing and names it.
+- A publish that signs in through the host's own command-line program asks for that sign-in again when it is retried.
+- In the preview, a service worker does not notice a change that is only in a script it imports. Change the worker's own
+  file too.
+- A project's own dev server (Vite, Nuxt) still answers other programs on this computer.
+- After Velluma closes, a preview left open in the browser shows the browser's own error.
+- A picture with a fixed width and a fixed height cannot be pulled by its corner on a Tailwind site.
+- On a box less than 32 px high the handles at its edges are hidden.
+- On a Tailwind site, room that only `gap-` or `space-y-` makes cannot be pulled; a line says that no number holds it.
+  The same goes for the lower edge of a box that only `bottom` places, on any site.
+- An Undo that had already removed folders cannot take itself back when another program crosses it; the message names
+  them.
+- Redirects that a Next, Astro or Nuxt config builds with code are not read. On such a site Velluma does not report
+  links that lead nowhere.
+- On a Next site, a page's canonical address in the metadata is listed when the page is renamed, not rewritten.
+- After a change from strict to lighter rules for AI crawlers, the blocks of the strict set stay in robots.txt. Remove
+  them by hand.
+- A whole page sent as text is checked for its styles only; its links and structure go in as sent.
+- With "keep" or "refuse" chosen for class names, or with CSS of your own, names are not compared with a library on a
+  public server.
+- Extra tags that other programs put on a file, as Dropbox does, can stop a save of that file. Velluma names the file
+  and changes nothing.
+- On a site with much CSS, Grade shows grey rows for up to half a second when it is first opened, and an Undo pressed
+  right then waits up to about two seconds.
+- In the preview, a service worker registered from a `srcdoc` frame is refused, and a page's worker script can be read
+  by a program that sends the browser's two service worker headers.
+- With "Open in browser", the site's web manifest is refused; the page shows normally.
+- Another account on this computer can see the address of "Open in browser", listen there on another port and take the
+  cookie of a visit it draws to itself.
+- When a save was cut off halfway and the disk damaged the history as well, saving waits and Velluma names the files. If
+  the damage took every record of that save, Velluma cannot see it; look at the pages after a power cut.
+- An accent you name yourself is set even where words on it become hard to read; the answer says which words.
+- On a page of 6,000 elements the boxes in the window appear after about two seconds.
+- Now and then (seen once in about 700 runs) Grade gives up after 30 seconds. Try it again.
+- An agent that has not read a file by name changes it as it is now. With the window open, a whole new file is the
+  exception: the agent is shown the text first. History takes each change back.
+- After an update from 0.1.0-rc.11 or older, restart Velluma if its window is still open: until then agents cannot
+  write.
+- After a person undoes or changes something in a page or stylesheet that an agent has read, the agent has to read it
+  again before its next change there, whatever that change is. When it gives the whole file, the refusal shows it the
+  new text.
+- When you set a value and, before the page shows it, switch to another width or to another source of a motion, the
+  value can go along to the new place. Undo takes it back.
+- An agent cannot rewrite a file over 24,000 bytes as a whole when the window is open, or when somebody else changed the
+  file since the agent last had all of it. A file it has just written whole itself is the exception. The refusal names
+  the way: an edit of the part.
+- When a save of an agent is cut off after its last file, the next start finishes it. The agent cannot undo that one;
+  the person can.
+- What an agent has read is remembered for each file, not for each element: after it asked for one element of a page,
+  its edit of another element there is not held back by a change you made before that read.
+- An agent started with `--tools batch` cannot undo its own change while the window is open. Undo it in the window.
+- An export reads the `.gitignore` files inside the site's folder. One in a folder above it, or Git's own list for this
+  computer, is not read.
+- When you type words, press Undo and close the window all within a moment, the words are saved and the Undo is not
+  done.
+- A stylesheet that only a script loads is not counted as one of the page's when Velluma chooses where a value goes.
+- Where a stronger rule sets `inline-size` or `block-size`, a change of `width` or `height` is saved though the page
+  does not show it.
+- Taking a grade off also removes a value you typed yourself when it is exactly the grade's, and a rule that was empty
+  before.
+- On a page without a written `<html>`, or one made of components, merging or detaching a class is refused when a rule
+  nested in another one sets the same property.
+- `velluma grade motion --seat` is refused on a site that already has a reduced-motion rule for the same link.
+- On a site with a Google Fonts link, or with some kinds of script, a recolour can leave a colour that is held in a
+  variable, and does not always name it.
+- The browser inside Velluma is Chromium 158.0.8127.108. Fixes that Google made for Chrome 159 are not in it. Open only
+  sites you trust in the preview.
+- Where a rule sets the same property in more than one place, for example outside and inside `@media`, an agent's
+  `style` changes the one outside, or the first, and does not ask.
+- A public key or certificate that a visitor may have, named like a private one (`security.asc`, `ca.pem`), stays behind
+  in an export too. The plan names it; upload it by hand.
+- A file with a key inside and an ordinary name is not recognised. Read the list of an export before you upload it.
+- Enter in the hex field of a half-transparent colour makes it solid.
+- In Source values, pages whose paths end alike look the same in a narrow list; the title of a row shows the whole path.
+- When another program changes the field you are changing, and your change is refused, a button can show the old state
+  until the page is read again.
+
 ## [0.1.0-rc.12] - 2026-12-26
 
 ### Added
